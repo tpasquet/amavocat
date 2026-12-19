@@ -3,10 +3,10 @@
     "collect": {
       "staticDistDir": "./dist/amavocat-app/browser",
       "url": [
-        "http://localhost/fr/index.html",
-        "http://localhost/en/index.html",
-        "http://localhost/fr/domaines/index.html",
-        "http://localhost/fr/contact/index.html"
+        "http://localhost/_pages/fr/index.html",
+        "http://localhost/_pages/en/index.html",
+        "http://localhost/_pages/fr/domaines/index.html",
+        "http://localhost/_pages/fr/contact/index.html"
       ],
       "numberOfRuns": 1,
       "settings": {

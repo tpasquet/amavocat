@@ -35,6 +35,12 @@ async function redirectChain(url: string): Promise<{ status: number; url: string
   return chain;
 }
 
+/** fetch() hides the real reason (DNS, TLS, refused) in error.cause. */
+const reason = (error: unknown): string => {
+  const cause = (error as { cause?: { code?: string; message?: string } }).cause;
+  return [(error as Error).message, cause?.code ?? cause?.message].filter(Boolean).join(': ');
+};
+
 const describe = (chain: { status: number; url: string }[]): string => chain.map((hop) => `${hop.url} (${hop.status})`).join(' → ');
 
 async function checkRedirects(): Promise<void> {
@@ -49,7 +55,7 @@ async function checkRedirects(): Promise<void> {
       else if (chain[0].status !== 301 && chain[0].status !== 308) fail('warning', 'redirect', `${url} redirects with ${chain[0].status}, should be a permanent 301`);
       else ok('redirect', `${url} → ${target} (${chain[0].status})`);
     } catch (error) {
-      fail('error', 'redirect', `${url} cannot be reached: ${(error as Error).message}`);
+      fail('error', 'redirect', `${url} cannot be reached: ${reason(error)}`);
     }
   }
 
@@ -89,7 +95,7 @@ async function checkRobotsAndSitemap(): Promise<void> {
   for (const loc of locs) {
     const response = await request(loc).catch((error: Error) => error);
     if (response instanceof Error) {
-      fail('error', 'sitemap-url', `${loc} cannot be reached: ${response.message}`);
+      fail('error', 'sitemap-url', `${loc} cannot be reached: ${reason(response)}`);
       continue;
     }
     if (response.status !== 200) {
@@ -134,7 +140,7 @@ async function main(): Promise<void> {
     try {
       await check();
     } catch (error) {
-      fail('error', check.name, `check crashed: ${(error as Error).message}`);
+      fail('error', check.name, `check crashed: ${reason(error)}`);
     }
   }
   const icon = { ok: '✓', warning: '!', error: '✗' };

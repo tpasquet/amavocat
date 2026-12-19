@@ -1,7 +1,7 @@
 /**
  * SEO checks on the prerendered production build (run `npm run build:prod` first).
  *
- * Reads every prerendered page in dist/amavocat-app/browser plus robots.txt and sitemap.xml, and reports:
+ * Reads every prerendered page in dist/amavocat-app/browser/_pages plus robots.txt and sitemap.xml, and reports:
  * - errors: things that hurt indexing or break the bar's ethics rules (missing/duplicate title, wrong
  *   canonical, broken hreflang, invalid JSON-LD, broken internal link, page missing from the sitemap...)
  * - warnings: things worth fixing but not blocking (title/description length, image without size...)
@@ -18,6 +18,8 @@ import { parse, type HTMLElement } from 'node-html-parser';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'dist', 'amavocat-app', 'browser');
+/** Prerendered pages are moved here after the build (scripts/move-prerendered.mts); /fr/contact is served from _pages/fr/contact/. */
+const pagesDir = join(distDir, '_pages');
 const origin = 'https://aureliemanier-avocat.fr';
 const locales = ['fr', 'en'];
 const defaultLocale = 'fr';
@@ -44,7 +46,7 @@ const report = (level: Level, page: string, rule: string, message: string): void
   issues.push({ level, page, rule, message });
 };
 
-/** Every prerendered page, as its public path (/fr/contact). The root page only redirects to a locale. */
+/** Every prerendered page, as its public path (/fr/contact). */
 function findPages(dir: string): string[] {
   const pages: string[] = [];
   for (const entry of readdirSync(dir)) {
@@ -52,8 +54,7 @@ function findPages(dir: string): string[] {
     if (statSync(full).isDirectory()) {
       pages.push(...findPages(full));
     } else if (entry === 'index.html') {
-      const path = '/' + relative(distDir, dir).split('\\').join('/');
-      if (path !== '/') pages.push(path);
+      pages.push('/' + relative(pagesDir, dir).split('\\').join('/'));
     }
   }
   return pages;
@@ -115,7 +116,7 @@ interface PageInfo {
 }
 
 function checkPage(path: string, pages: Set<string>): PageInfo {
-  const html = readFileSync(join(distDir, path, 'index.html'), 'utf8');
+  const html = readFileSync(join(pagesDir, path, 'index.html'), 'utf8');
   const doc = parse(html, { comment: false });
   const locale = path.split('/')[1];
   const url = origin + path;
@@ -269,11 +270,11 @@ function checkSitemap(pages: Set<string>): void {
 }
 
 function main(): void {
-  if (!existsSync(distDir)) {
-    console.error(`No build found in ${relative(root, distDir)}. Run "npm run build:prod" first.`);
+  if (!existsSync(pagesDir)) {
+    console.error(`No prerendered pages in ${relative(root, pagesDir)}. Run "npm run build:prod" first.`);
     process.exit(2);
   }
-  const pages = new Set(findPages(distDir).filter((path) => locales.includes(path.split('/')[1])));
+  const pages = new Set(findPages(pagesDir).filter((path) => locales.includes(path.split('/')[1])));
   const infos = new Map<string, PageInfo>();
   for (const page of [...pages].sort()) infos.set(page, checkPage(page, pages));
 
