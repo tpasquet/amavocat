@@ -1,13 +1,13 @@
 @import "./../../../../styles/variables";
 
 .article-header h1 {
-    color: $primary;
+    color: $dark;
     margin-bottom: 0.5rem;
 }
 
 .article-meta {
     margin: 0 0 0.5rem;
-    color: #5b6878;
+    color: $muted;
     font-size: 0.95rem;
 }
 
@@ -68,7 +68,7 @@
             margin: 1.5rem 0;
             padding-left: 1rem;
             border-left: 3px solid $secondary;
-            color: #3c4a5a;
+            color: $text;
         }
 
         ul,

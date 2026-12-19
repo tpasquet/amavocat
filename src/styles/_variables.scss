@@ -7,9 +7,29 @@ $grid-breakpoints: (
   xxl: 1400px
 );
 
+// Brand colours (unchanged)
 $white: #fafafa;
+$primary: #274c77; // Marine: links, icons, hover of the main button
+$secondary: #b7d0ec; // Ciel: the highlighter only (titles, active menu item, label dash)
+$light: #E9ECF2; // Brume: navigation bar, chips, contact block
+$dark: #152C40; // Encre: titles, main button, footer
 
-$primary: #274c77;
-$secondary: #b7d0ec;
-$light: #E9ECF2;
-$dark: #152C40
+// Neutrals (replace the nine greys used before)
+$text: #1F2A37; // body text, 14.5:1 on white
+$muted: #5B6878; // secondary text, 5.7:1 on white
+$line: #DFE5EE; // borders and separators
+$veil: #F4F6FA; // alternate section background
+$field-border: #8A94A3; // form fields (3:1 contrast required for controls)
+
+// Type
+$font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+$font-sans: Nunito, Helvetica, Arial, sans-serif;
+
+// Shapes
+$radius-control: 2px; // buttons, fields
+$radius-surface: 12px; // cards, blocks
+$card-shadow: 0 1px 2px rgba(21, 44, 64, 0.06);
+$container: 1184px; // 1120 px of content + 2 × 32 px padding
+
+// The one highlighter: lower part of the text, in Ciel
+$highlighter: linear-gradient(transparent 58%, $secondary 58%, $secondary 90%, transparent 90%);

@@ -2,12 +2,12 @@
     <h2 id="message-form-title">{{ 'contact.form.title' | translate }}</h2>
 
     <div *ngIf="sent; else formTemplate" class="form-status form-status--success" role="status" tabindex="-1" #successMessage>
-        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        <i class="ph ph-check-circle" aria-hidden="true"></i>
         <div>
             <p class="form-status-title">{{ 'contact.form.success' | translate }}</p>
             <p class="mb-0">{{ 'contact.form.successText' | translate }}</p>
             <button type="button" class="cta-button cta-button--outline mt-3" (click)="writeAnother()">
-                {{ 'contact.form.another' | translate }}
+                <span>{{ 'contact.form.another' | translate }}</span>
             </button>
         </div>
     </div>
@@ -25,7 +25,7 @@
                            [attr.aria-invalid]="showError('firstName')"
                            [attr.aria-describedby]="showError('firstName') ? 'contact-first-name-error' : null">
                     <p *ngIf="showError('firstName')" id="contact-first-name-error" class="field-error">
-                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ 'contact.form.errors.firstName' | translate }}
+                        <i class="ph ph-warning-circle" aria-hidden="true"></i> {{ 'contact.form.errors.firstName' | translate }}
                     </p>
                 </div>
                 <div class="form-field">
@@ -35,7 +35,7 @@
                            [attr.aria-invalid]="showError('lastName')"
                            [attr.aria-describedby]="showError('lastName') ? 'contact-last-name-error' : null">
                     <p *ngIf="showError('lastName')" id="contact-last-name-error" class="field-error">
-                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ 'contact.form.errors.lastName' | translate }}
+                        <i class="ph ph-warning-circle" aria-hidden="true"></i> {{ 'contact.form.errors.lastName' | translate }}
                     </p>
                 </div>
             </div>
@@ -49,7 +49,7 @@
                            [attr.aria-describedby]="showError('email') ? 'contact-email-hint contact-email-error' : 'contact-email-hint'">
                     <p id="contact-email-hint" class="field-hint">{{ 'contact.form.emailHint' | translate }}</p>
                     <p *ngIf="showError('email')" id="contact-email-error" class="field-error">
-                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                        <i class="ph ph-warning-circle" aria-hidden="true"></i>
                         {{ (hasError('email', 'required') ? 'contact.form.errors.emailRequired' : 'contact.form.errors.emailFormat') | translate }}
                     </p>
                 </div>
@@ -60,7 +60,7 @@
                            [attr.aria-invalid]="showError('phone')"
                            [attr.aria-describedby]="showError('phone') ? 'contact-phone-error' : null">
                     <p *ngIf="showError('phone')" id="contact-phone-error" class="field-error">
-                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ 'contact.form.errors.phone' | translate }}
+                        <i class="ph ph-warning-circle" aria-hidden="true"></i> {{ 'contact.form.errors.phone' | translate }}
                     </p>
                 </div>
             </div>
@@ -73,7 +73,7 @@
                           [attr.aria-describedby]="showError('message') ? 'contact-message-hint contact-message-error' : 'contact-message-hint'"></textarea>
                 <p id="contact-message-hint" class="field-hint">{{ 'contact.form.messageHint' | translate }}</p>
                 <p *ngIf="showError('message')" id="contact-message-error" class="field-error">
-                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ 'contact.form.errors.message' | translate }}
+                    <i class="ph ph-warning-circle" aria-hidden="true"></i> {{ 'contact.form.errors.message' | translate }}
                 </p>
             </div>
 
@@ -94,12 +94,12 @@
                     <a [routerLink]="['/', language, 'politique-confidentialite']">{{ 'contact.form.privacyLink' | translate }}</a>
                 </p>
                 <p *ngIf="showError('consent')" id="contact-consent-error" class="field-error">
-                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ 'contact.form.errors.consent' | translate }}
+                    <i class="ph ph-warning-circle" aria-hidden="true"></i> {{ 'contact.form.errors.consent' | translate }}
                 </p>
             </div>
 
             <div *ngIf="submitError" class="form-status form-status--error" role="alert" tabindex="-1" #errorMessage>
-                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <i class="ph ph-warning" aria-hidden="true"></i>
                 <p class="mb-0">
                     {{ 'contact.form.errors.' + submitError | translate }}
                     <a href="tel:+33769997560">07 69 99 75 60</a> ·

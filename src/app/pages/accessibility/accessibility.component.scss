@@ -1,5 +1,4 @@
-@import "./../../../styles/mixins";
-@import "./../../../styles/fonts";
+@import "./../../../styles/variables";
 
 .page-container {
     height: 100%;
@@ -14,19 +13,20 @@
   
   h1 {
     margin-bottom: 2rem;
-    color: var(--primary-color);
+    color: $dark;
   }
   
   h2 {
-    margin-top: 2rem;
+    font-size: 24px;
+    margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: var(--dark-color);
+    color: $dark;
   }
   
   p, ul, li {
     line-height: 1.6;
     margin-bottom: 1rem;
-    color: black;
+    color: $text;
   }
   
   ul {
@@ -34,7 +34,7 @@
   }
   
   a {
-    color: var(--primary-color);
+    color: $primary;
     text-decoration: underline;
   }
 }

@@ -5,32 +5,34 @@
     user-select: none;
 }
 
-// Same size and outline as the appointment button next to it
+// Quiet text button beside the appointment button (same height)
 .select-trigger {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 0.9rem;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
     font-family: inherit;
     font-size: 15px;
     font-weight: 700;
     line-height: 1.2;
     color: $primary;
     background-color: transparent;
-    border: 1.5px solid $primary;
-    border-radius: 6px;
+    border: 0;
+    border-radius: $radius-control;
     cursor: pointer;
     transition: background-color 0.2s ease;
 
     &:hover,
     .open & {
-        background-color: rgba(255, 255, 255, 0.4);
+        background-color: rgba(255, 255, 255, 0.6);
     }
 
     &:focus { outline: none; }
     &:focus-visible { outline: 3px solid $primary; outline-offset: 3px; }
 
-    .bi-globe2 {
+    .ph-globe {
         font-size: 1rem;
     }
 }
@@ -53,8 +55,8 @@
     padding: 0.25rem 0;
     list-style: none;
     background-color: #fff;
-    border: 1px solid $primary;
-    border-radius: 6px;
+    border: 1px solid $line;
+    border-radius: $radius-control;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(21, 44, 64, 0.15);
     z-index: 1000;
@@ -103,7 +105,7 @@
         font-weight: 700;
     }
 
-    .bi-check-lg {
+    .ph-check {
         font-size: 1rem;
         line-height: 1;
     }

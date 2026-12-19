@@ -44,7 +44,7 @@ h1, h2, h3, h4, h5, h6 {
     margin: 0 auto;
     z-index: 0;
     padding: 1.5rem 0;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid $line;
 
     @media (min-width: 768px) {
         padding: 3rem 0;
@@ -106,29 +106,28 @@ h1, h2, h3, h4, h5, h6 {
         max-width: 800px;
     }
 }
-// Call-to-action buttons (home hero, contact block)
+// Buttons, style "Marqueur": flat, 2 px corners, no shadow.
+// Primary = solid Encre, Marine on hover. Secondary = text with the title highlighter, filled on hover.
 .cta-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.8rem 1.3rem;
-    font-size: 15px;
-    font-weight: 700;
+    gap: 0.6rem;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 0.75rem 1.3rem;
+    font-size: 16px;
+    font-weight: 800;
     letter-spacing: 0.01em;
     line-height: 1.2;
     text-decoration: none;
-    border: 1.5px solid transparent;
-    border-radius: 6px;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    border: 0;
+    border-radius: $radius-control;
+    transition: background-color 0.2s ease, background-size 0.2s ease, color 0.2s ease;
 
     &:hover,
     &:focus {
         text-decoration: none;
-    }
-
-    &:hover {
-        transform: translateY(-1px);
     }
 
     @media (max-width: 767px) {
@@ -137,51 +136,38 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .cta-button--primary {
-    background-color: $primary;
-    border-color: $primary;
+    background-color: $dark;
     color: #fff;
-    box-shadow: 0 1px 0 rgba(21, 44, 64, 0.25), 0 10px 22px -10px rgba(39, 76, 119, 0.65);
 
-    // Arrow that slides on hover
-    &::after {
-        font-family: "bootstrap-icons";
-        content: "\f138";
-        font-size: 1rem;
-        line-height: 1;
-        transition: transform 0.2s ease;
-    }
+    @include arrow-after;
 
     &:hover,
     &:focus {
-        background-color: $dark;
-        border-color: $dark;
+        background-color: $primary;
         color: #fff;
-        box-shadow: 0 1px 0 rgba(21, 44, 64, 0.25), 0 14px 26px -10px rgba(39, 76, 119, 0.75);
-    }
-
-    &:hover::after {
-        transform: translateX(3px);
     }
 }
 
-// Tonal secondary button: light grey fill, no border
 .cta-button--outline {
-    background-color: $light;
-    color: $primary;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    color: $dark;
+    background-color: transparent;
+
+    // The highlighter sits on the label (wrap it in a span), not on the whole button box
+    > span {
+        line-height: inherit;
+        @include highlighter;
+    }
 
     &:hover,
     &:focus {
-        background-color: $secondary;
-        color: $primary;
+        color: $dark;
+        background-color: transparent;
     }
 
-    // On the grey contact block the tonal fill would vanish: use white there
-    .contact-cta & {
-        background-color: #fff;
-
-        &:hover,
-        &:focus {
-            background-color: $secondary;
-        }
+    &:hover > span,
+    &:focus-visible > span {
+        background-image: linear-gradient($secondary, $secondary);
     }
 }

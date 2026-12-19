@@ -9,23 +9,24 @@
     align-items: center;
     gap: 0.6rem;
     margin: 0 0 0.25rem;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: $primary;
+    font-family: $font-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: $dark;
 
     // Thin rule that runs from the title to the end of the column
     &::after {
         content: "";
         flex: 1;
         height: 1px;
-        background-color: $secondary;
+        background-color: $line;
     }
 }
 
 .expertise-group-lead {
     margin: 0;
     font-size: 15px;
-    color: #5b6878;
+    color: $muted;
 }
 
 .expertise-cards {
@@ -48,13 +49,10 @@
     margin: 0 !important;
     padding: 1rem 1.1rem 1rem 1rem;
     line-height: 1.45;
-    background-color: $light;
-    border-left: 4px solid $secondary;
-    transition: border-color 0.2s ease;
-
-    &:hover {
-        border-left-color: $primary;
-    }
+    background-color: #fff;
+    border: 1px solid $line;
+    border-radius: $radius-surface;
+    box-shadow: $card-shadow;
 
     // The global span rule forces 18px lines; use the card's own line-height
     span {

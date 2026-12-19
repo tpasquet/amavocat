@@ -124,15 +124,23 @@
         text-align: center;
         line-height: 1.4;
         background-color: #fff;
-        border: 1px solid #dfe5ee;
-        border-top: 4px solid $secondary;
+        border: 1px solid $line;
+        border-radius: $radius-surface;
+        box-shadow: $card-shadow;
     }
 
+    // Round icon chip, as in the values list
     i {
-        display: block;
-        margin-bottom: 0.6rem;
-        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        margin: 0 auto 0.75rem;
+        font-size: 1.5rem;
         color: $primary;
+        background-color: $light;
+        border-radius: 50%;
     }
 }
 
@@ -167,6 +175,7 @@
         font-size: 1.25rem;
         color: $primary;
         background-color: $light;
+        border-radius: 50%;
     }
 
     // The global span rule forces 18px lines; use the list's own line-height

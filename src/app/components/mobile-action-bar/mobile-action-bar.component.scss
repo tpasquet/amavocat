@@ -24,7 +24,7 @@ $bar-height: 56px;
         height: $bar-height;
         padding-bottom: env(safe-area-inset-bottom);
         background-color: #fff;
-        border-top: 1px solid #dfe5ee;
+        border-top: 1px solid $line;
         box-shadow: 0 -4px 16px rgba(21, 44, 64, 0.08);
     }
 
@@ -53,12 +53,12 @@ $bar-height: 56px;
 
     .action--call {
         color: #fff;
-        background-color: $primary;
+        background-color: $dark;
 
         &:hover,
         &:focus-visible {
             color: #fff;
-            background-color: $dark;
+            background-color: $primary;
         }
 
         // The default blue ring is barely visible on this dark background: white ring inside the button
