@@ -9,12 +9,15 @@
     "start:dev": "ng serve --configuration dev",
     "prebuild": "npm run content",
     "build": "ng build",
+    "postbuild": "node scripts/move-prerendered.mts",
     "prebuild:dev": "npm run content",
     "build:dev": "ng build --configuration dev",
     "prebuild:prod": "npm run content",
     "build:prod": "ng build --configuration production",
+    "postbuild:prod": "node scripts/move-prerendered.mts",
     "prebuild:ssr": "npm run content",
     "build:ssr": "ng build --configuration production",
+    "postbuild:ssr": "node scripts/move-prerendered.mts",
     "prewatch": "npm run content",
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run content",
@@ -23,7 +26,10 @@
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
     "start:admin": "ng serve admin",
     "build:admin": "ng build admin",
-    "content": "node scripts/fetch-content.mts"
+    "content": "node scripts/fetch-content.mts",
+    "seo:check": "node scripts/seo-check.mts",
+    "seo:lighthouse": "npx -y @lhci/cli@0.15 autorun",
+    "seo:live": "node scripts/seo-live-check.mts"
   },
   "private": true,
   "dependencies": {
@@ -58,6 +64,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.0.0",
+    "node-html-parser": "^7.1.0",
     "sharp": "^0.34.5",
     "typescript": "~5.8.3"
   }
