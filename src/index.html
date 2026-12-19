@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Avocate droit social et dommage corporel à Lyon | Aurélie Manier</title>
+  <title>Avocate droit du travail, dommage corporel Lyon | Aurélie Manier</title>
   <base href="/">
 
   <meta name="description"
@@ -13,7 +13,7 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://aureliemanier-avocat.fr/fr">
-  <meta property="og:title" content="Avocate droit social et dommage corporel à Lyon | Aurélie Manier">
+  <meta property="og:title" content="Avocate droit du travail, dommage corporel Lyon | Aurélie Manier">
   <meta property="og:description"
     content="Maître Aurélie Manier, avocate à Lyon 3e : licenciement, harcèlement, accident du travail, maladie professionnelle, accident de la route. Cabinet ou visio.">
   <meta property="og:image" content="https://aureliemanier-avocat.fr/assets/img/og-image-fr.jpg">
@@ -22,7 +22,7 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://aureliemanier-avocat.fr/fr">
-  <meta name="twitter:title" content="Avocate droit social et dommage corporel à Lyon | Aurélie Manier">
+  <meta name="twitter:title" content="Avocate droit du travail, dommage corporel Lyon | Aurélie Manier">
   <meta name="twitter:description" content="Maître Aurélie Manier, avocate à Lyon 3e : licenciement, harcèlement, accident du travail, maladie professionnelle, accident de la route. Cabinet ou visio.">
   <meta name="twitter:image" content="https://aureliemanier-avocat.fr/assets/img/og-image-fr.jpg">
 
@@ -59,7 +59,7 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Attorney",
+        "@type": "LegalService",
         "@id": "https://aureliemanier-avocat.fr/#cabinet",
         "name": "Maître Aurélie Manier, avocate",
         "description": "Avocate en droit social et dommage corporel à Lyon",
@@ -81,10 +81,11 @@
           "latitude": 45.7603,
           "longitude": 4.8501
         },
-        "areaServed": {
-          "@type": "City",
-          "name": "Lyon"
-        },
+        "areaServed": [
+          { "@type": "City", "name": "Lyon" },
+          { "@type": "AdministrativeArea", "name": "Métropole de Lyon" },
+          { "@type": "AdministrativeArea", "name": "Rhône" }
+        ],
         "openingHoursSpecification": [
           {
             "@type": "OpeningHoursSpecification",
@@ -102,7 +103,11 @@
           "Inaptitude",
           "Accidents du travail",
           "Maladies professionnelles",
-          "Accidents de la circulation",
+          "Conseil de prud'hommes",
+          "Rupture conventionnelle",
+          "Faute inexcusable de l'employeur",
+          "Accidents de la route",
+          "Indemnisation des victimes (loi Badinter)",
           "Contentieux de la sécurité sociale"
         ],
         "availableLanguage": ["French", "English"]

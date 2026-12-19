@@ -17,12 +17,12 @@
       "title": "Areas of Expertise",
       "description": "<strong>Maître Aurélie MANIER</strong> handles the following situations in particular:",
       "items": {
-        "litigation": "<strong>Disputes</strong> in the context of an employment relationship or dismissal",
+        "litigation": "<strong>Disputes</strong> arising from an employment relationship or a <strong>dismissal</strong>, before the <strong>employment tribunal</strong> (conseil de prud'hommes)",
         "safety": "<strong>Compliance with safety obligations</strong> at work",
         "harassment": "<strong>Harassment situations</strong> at work",
         "inaptitude": "<strong>Unfitness for work</strong>",
-        "accidents": "<strong>Work-related accidents</strong>",
-        "trafficAccidents": "<strong>Traffic accidents</strong>",
+        "accidents": "<strong>Work accidents</strong> and the employer's <strong>inexcusable fault</strong>",
+        "trafficAccidents": "<strong>Road accidents</strong> and traffic accidents",
         "diseases": "<strong>Occupational diseases</strong>",
         "disability": "<strong>Permanent partial disability rate</strong>",
         "organisms": "Disputes with <strong>social organizations</strong> (Social Security, Pension Fund, Disabled Persons Office)"
@@ -119,12 +119,12 @@
     "intro": "Attorney in Lyon, <strong>Maître Aurélie MANIER</strong> practices primarily in the field of <strong>Labor Law</strong>, <strong>Social Security Law</strong> and <strong>Personal Injury</strong>. She intervenes in various specific situations detailed below.",
     "expertiseTitle": "Situations we handle",
     "expertiseItems": {
-      "litigation": "<strong>Disputes</strong> in the context of an employment relationship or dismissal",
+      "litigation": "<strong>Disputes</strong> arising from an employment relationship or a <strong>dismissal</strong>, before the <strong>employment tribunal</strong> (conseil de prud'hommes)",
       "safety": "<strong>Compliance with safety obligations</strong> at work",
       "harassment": "<strong>Harassment situations</strong> at work",
       "inaptitude": "<strong>Unfitness for work</strong>",
-      "accidents": "<strong>Work-related accidents</strong>",
-      "trafficAccidents": "<strong>Traffic accidents</strong>",
+      "accidents": "<strong>Work accidents</strong> and the employer's <strong>inexcusable fault</strong>",
+      "trafficAccidents": "<strong>Road accidents</strong> and traffic accidents",
       "diseases": "<strong>Occupational diseases</strong>",
       "disability": "<strong>Permanent partial disability rate</strong>",
       "organisms": "Disputes with <strong>social organizations</strong> (Social Security, Pension Fund, Disabled Persons Office)"

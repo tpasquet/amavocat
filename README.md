@@ -38,6 +38,10 @@ The production build moves the prerendered pages to `dist/amavocat-app/browser/_
 and `src/.htaccess` serves `/fr/contact` from `_pages/fr/contact/index.html`. This keeps Apache from redirecting
 every page to a trailing-slash URL, and lets unknown URLs answer a real 404.
 
+`npm run seo:keywords` (after a build) reports, for each target query in `seo/keywords.json`, whether its target
+page uses it in the title, h1, headings, description and body, and whether another page matches it better.
+Keep `seo/keywords.json` up to date with the queries Search Console shows.
+
 In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
 and `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand.
 

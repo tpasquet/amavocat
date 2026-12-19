@@ -265,7 +265,59 @@ function checkSitemap(pages: Set<string>): void {
   else {
     const robots = readFileSync(robotsFile, 'utf8');
     if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) report('error', '/robots.txt', 'robots', 'robots.txt does not point to the sitemap');
-    if (/^\s*Disallow:\s*\/\s*$/m.test(robots)) report('error', '/robots.txt', 'robots', 'robots.txt blocks the whole site');
+  }
+}
+
+/** Search and AI answer engines read robots.txt by user agent: none of these may be blocked. */
+const crawlers = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Applebot'];
+
+function checkAiReadiness(pages: Set<string>): void {
+  const robotsFile = join(distDir, 'robots.txt');
+  if (existsSync(robotsFile)) {
+    // Group the rules by user agent and flag any group naming one of the crawlers (or *) that disallows the site
+    // Consecutive User-agent lines open a group; the rules that follow belong to it until the next User-agent
+    const groups: { agents: string[]; disallowAll: boolean }[] = [];
+    let current: { agents: string[]; disallowAll: boolean } | undefined;
+    let inRules = false;
+    for (const raw of readFileSync(robotsFile, 'utf8').split('\n')) {
+      const line = raw.replace(/#.*/, '').trim();
+      const separator = line.indexOf(':');
+      if (separator < 0) continue;
+      const field = line.slice(0, separator).trim().toLowerCase();
+      const value = line.slice(separator + 1).trim();
+      if (field === 'user-agent') {
+        if (!current || inRules) {
+          current = { agents: [], disallowAll: false };
+          groups.push(current);
+          inRules = false;
+        }
+        current.agents.push(value.toLowerCase());
+      } else if (current && (field === 'disallow' || field === 'allow')) {
+        inRules = true;
+        if (field === 'disallow' && value === '/') current.disallowAll = true;
+      }
+    }
+    for (const crawler of crawlers) {
+      const own = groups.find((g) => g.agents.includes(crawler.toLowerCase()));
+      const group = own ?? groups.find((g) => g.agents.includes('*'));
+      if (group?.disallowAll) report('error', '/robots.txt', 'ai-crawlers', `robots.txt blocks ${crawler} (search or AI assistant crawler)`);
+    }
+  }
+
+  const llmsFile = join(distDir, 'llms.txt');
+  if (!existsSync(llmsFile)) {
+    report('warning', '/llms.txt', 'llms-txt', 'no llms.txt (a plain summary of the site for AI assistants)');
+    return;
+  }
+  const llms = readFileSync(llmsFile, 'utf8');
+  if (!/^# .+/m.test(llms)) report('error', '/llms.txt', 'llms-txt', 'llms.txt must start with a "# Title" line');
+  for (const [, url] of llms.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)) {
+    if (!url.startsWith(origin)) continue;
+    const path = normalise(url.slice(origin.length) || '/');
+    if (!pages.has(path)) report('error', '/llms.txt', 'llms-txt', `links to a page that is not prerendered: ${url}`);
+  }
+  for (const forbidden of forbiddenWords) {
+    if (forbidden.test(llms)) report('error', '/llms.txt', 'ethics-wording', 'llms.txt uses "spécialiste/spécialisé"');
   }
 }
 
@@ -303,6 +355,7 @@ function main(): void {
   }
 
   checkSitemap(pages);
+  checkAiReadiness(pages);
 
   const errors = issues.filter((issue) => issue.level === 'error');
   const warnings = issues.filter((issue) => issue.level === 'warning');

@@ -6,6 +6,7 @@
  * - robots.txt and sitemap.xml are served, and every sitemap URL answers 200 with a matching canonical
  * - HTML, JS and CSS are compressed, and hashed bundles are cached long-term
  * - HTTPS sends Strict-Transport-Security
+ * - search and AI crawlers (Googlebot, Bingbot, OAI-SearchBot, ClaudeBot, PerplexityBot...) are not blocked
  *
  * Exits with code 1 when there is at least one error. Usage: node scripts/seo-live-check.mts [origin]
  * Runs with Node's built-in TypeScript support (Node 22.18+).
@@ -135,8 +136,34 @@ async function checkHeaders(): Promise<void> {
   }
 }
 
+/**
+ * Some hosts and firewalls block AI crawlers by user agent: the site would then be invisible in ChatGPT, Claude
+ * or Perplexity answers whatever robots.txt says. Each one must get the page and the llms.txt summary.
+ */
+async function checkCrawlerAccess(): Promise<void> {
+  const agents: Record<string, string> = {
+    Googlebot: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    Bingbot: 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    'OAI-SearchBot': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot',
+    GPTBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.1; +https://openai.com/gptbot',
+    ClaudeBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)',
+    PerplexityBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+  };
+  const blocked: string[] = [];
+  for (const [name, agent] of Object.entries(agents)) {
+    for (const path of ['/fr', '/llms.txt']) {
+      const response = await request(origin + path, { headers: { 'user-agent': agent } }).catch((error: Error) => error);
+      if (response instanceof Error || response.status !== 200) {
+        blocked.push(`${name} ${path} (${response instanceof Error ? reason(response) : response.status})`);
+      }
+    }
+  }
+  if (blocked.length) fail('error', 'crawlers', `blocked for: ${blocked.join(', ')}`);
+  else ok('crawlers', `${Object.keys(agents).join(', ')} get /fr and /llms.txt`);
+}
+
 async function main(): Promise<void> {
-  for (const check of [checkRedirects, checkNotFound, checkRobotsAndSitemap, checkHeaders]) {
+  for (const check of [checkRedirects, checkNotFound, checkRobotsAndSitemap, checkHeaders, checkCrawlerAccess]) {
     try {
       await check();
     } catch (error) {

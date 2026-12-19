@@ -28,6 +28,9 @@ RewriteRule ^((?:fr|en)(?:/.*)?)$ _pages/$1/index.html [L]
 # / -> the prerendered root page (it picks the visitor's language)
 RewriteRule ^$ index.html [L]
 
+# robots.txt, llms.txt and sitemap.xml are UTF-8 (accents in llms.txt)
+AddCharset utf-8 .txt .xml
+
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript application/json image/svg+xml
 </IfModule>

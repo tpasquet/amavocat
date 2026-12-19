@@ -32,6 +32,10 @@ jobs:
       - name: SEO check of the prerendered pages
         run: npm run seo:check -- --json seo-report.json
 
+      - name: Keyword matching report
+        if: success() || failure()
+        run: npm run seo:keywords -- --markdown keywords-report.md && cat keywords-report.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Lighthouse (mobile, simulated slow 4G)
         if: success() || failure()
         run: npm run seo:lighthouse
@@ -43,5 +47,6 @@ jobs:
           name: seo-reports
           path: |
             seo-report.json
+            keywords-report.md
             lighthouse-report/
           retention-days: 30
