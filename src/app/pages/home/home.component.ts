@@ -15,9 +15,9 @@ const HomeMetaTranslations: PageMetaTranslations = {
     canonical: `${Constants.HOSTNAME}/en`
   },
   fr: {
-    title: 'Avocate droit social et dommage corporel à Lyon | Aurélie Manier',
+    title: 'Avocate droit du travail, dommage corporel Lyon | Aurélie Manier',
     description: 'Maître Aurélie Manier, avocate à Lyon 3e : licenciement, harcèlement, accident du travail, maladie professionnelle, accident de la route. Cabinet ou visio.',
-    ogTitle: 'Avocate droit social et dommage corporel à Lyon | Aurélie Manier',
+    ogTitle: 'Avocate droit du travail, dommage corporel Lyon | Aurélie Manier',
     ogDescription: 'Maître Aurélie Manier, avocate à Lyon 3e : licenciement, harcèlement, accident du travail, maladie professionnelle, accident de la route. Cabinet ou visio.',
     ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr`
