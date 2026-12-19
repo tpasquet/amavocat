@@ -14,38 +14,42 @@ jobs:
     name: Real search queries vs target keywords
     runs-on: ubuntu-latest
     env:
-      # Repository secret: the JSON key of a Google service account added as a "Restricted" user of the property
+      # Repository secrets, one of the two (README, SEO checks):
+      # - GSC_OAUTH_JSON: read-only refresh token of a Google account, from scripts/seo-gsc-auth.mts
+      # - GSC_SERVICE_ACCOUNT_JSON: JSON key of a service account added as a "Restricted" user of the property
+      GSC_OAUTH_JSON: ${{ secrets.GSC_OAUTH_JSON }}
       GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      GSC_CONFIGURED: ${{ secrets.GSC_OAUTH_JSON != '' || secrets.GSC_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - name: Skip when Search Console access is not set up
-        if: env.GSC_SERVICE_ACCOUNT_JSON == ''
-        run: echo "Secret GSC_SERVICE_ACCOUNT_JSON is not set; nothing to do. See README (SEO checks)." | tee -a "$GITHUB_STEP_SUMMARY"
+        if: env.GSC_CONFIGURED != 'true'
+        run: echo "Neither GSC_OAUTH_JSON nor GSC_SERVICE_ACCOUNT_JSON is set; nothing to do. See README (SEO checks)." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+      - if: env.GSC_CONFIGURED == 'true'
         uses: actions/checkout@v4
 
-      - if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+      - if: env.GSC_CONFIGURED == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+      - if: env.GSC_CONFIGURED == 'true'
         run: npm ci
 
-      - if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+      - if: env.GSC_CONFIGURED == 'true'
         run: npm run build:prod
 
       - name: Fetch the last 90 days of Search Console data
-        if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+        if: env.GSC_CONFIGURED == 'true'
         run: npm run seo:gsc -- --out gsc.json
 
       - name: Keyword report with real impressions, clicks and positions
-        if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+        if: env.GSC_CONFIGURED == 'true'
         run: npm run seo:keywords -- --gsc gsc.json --markdown keywords-gsc-report.md && cat keywords-gsc-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the reports
-        if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+        if: env.GSC_CONFIGURED == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: search-console-reports

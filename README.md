@@ -43,15 +43,22 @@ page uses it in the title, h1, headings, description and body, and whether anoth
 Keep `seo/keywords.json` up to date with the queries Search Console shows.
 
 `npm run seo:gsc -- --out gsc.json` reads the last 90 days of Google Search Console data (queries, pages, clicks,
-impressions, positions) with a service account, read-only. Then `npm run seo:keywords -- --gsc gsc.json` adds the real
+impressions, positions), read-only. Then `npm run seo:keywords -- --gsc gsc.json` adds the real
 numbers to each target query and lists the queries people type that no target covers yet.
-Setup: create a service account in a Google Cloud project with the Search Console API enabled, download its JSON key,
-add its e-mail as a "Restricted" user of the `sc-domain:aureliemanier-avocat.fr` property, and store the JSON as the
-repository secret `GSC_SERVICE_ACCOUNT_JSON` (locally: `GSC_KEY_FILE=key.json`). Without credentials the script skips.
+Credentials, one of the two (repository secrets; the workflow skips while neither exists):
+- `GSC_OAUTH_JSON` (use this one while Search Console refuses new service accounts with "email not found", a Google
+  bug since April 2026): in a Google Cloud project, enable the Search Console API, set the OAuth consent screen to
+  "External" and publish it ("In production", otherwise the refresh token expires after 7 days), create an OAuth client
+  of type "Desktop app" and download its JSON. Then, on your own computer, run
+  `node scripts/seo-gsc-auth.mts client_secret.json`, sign in with an account that can see the property, and store
+  the printed line as the secret. Read-only scope; revoke it on https://myaccount.google.com/permissions.
+- `GSC_SERVICE_ACCOUNT_JSON`: create a service account in the same project, download its JSON key, add its e-mail as a
+  "Restricted" user of the `sc-domain:aureliemanier-avocat.fr` property (locally: `GSC_KEY_FILE=key.json`).
+Without credentials the script skips.
 
 In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
 `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand, and
-`.github/workflows/seo-gsc.yml` publishes the Search Console keyword report every Monday (skipped until the secret exists).
+`.github/workflows/seo-gsc.yml` publishes the Search Console keyword report every Monday (skipped until one of its secrets exists).
 
 ## Running unit tests
 
