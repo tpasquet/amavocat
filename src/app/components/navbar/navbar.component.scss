@@ -354,3 +354,12 @@
 .language-mobile-item {
     margin-top: 1.5rem !important;
 }
+
+// Both bars are in the page; the breakpoint matches BreakpointObserver's '(max-width: 991px)' in the component
+.navbar-desktop {
+    @media (max-width: 991px) { display: none; }
+}
+
+.navbar-mobile-container {
+    @media (min-width: 992px) { display: none; }
+}

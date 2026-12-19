@@ -40,7 +40,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ) {
     this.language = this.languageService.getCurrentLang();
 
-    // Below the lg breakpoint the full bar (title, links, button, language) no longer fits on one line
+    // Below the lg breakpoint the full bar (title, links, button, language) no longer fits on one line.
+    // Both bars are rendered and the stylesheet shows one (same breakpoint), so the prerendered page is right
+    // at any width and does not change when the app starts. These flags only drive the menu's behaviour.
     this.responsive.observe('(max-width: 991px)')
       .subscribe(result => {
         if (result.matches) {
@@ -51,6 +53,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
           this.showBurgerMenu = false;
           this.showNavbarLinks = true;
           this.isMobile = false;
+          this.menuOpened = false;
         }
       });
   }
@@ -89,7 +92,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
     const verticalOffset = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
 
     if (!this.isScrollingUp) {
-      this.navbarHeight = this.elementRef.nativeElement.querySelector('nav')?.offsetHeight ?? 0;
+      // The bar shown at this width (the other one is display: none, so its height is 0)
+      const bars = Array.from(this.elementRef.nativeElement.querySelectorAll('nav'));
+      this.navbarHeight = Math.max(0, ...bars.map(bar => bar.offsetHeight));
     }
 
     if (verticalOffset > this.lastScrollTop && verticalOffset > 0) {

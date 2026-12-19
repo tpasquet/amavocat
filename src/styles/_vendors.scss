@@ -1,2 +1,2 @@
-// Bootstrap has been removed, but we keep Bootstrap Icons
-@import "bootstrap-icons/font/bootstrap-icons.css";
+// Bootstrap has been removed. Bootstrap Icons are kept, as a subset of the icons used (scripts/subset-icons.mts)
+@import "./icons";
