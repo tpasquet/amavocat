@@ -11,7 +11,7 @@ const DomainMetaTranslations: PageMetaTranslations = {
     description: 'Employment disputes and dismissal, harassment, unfitness for work, work and road accidents, occupational diseases, social security disputes in Lyon.',
     ogTitle: 'Dismissal, Harassment, Work Accidents | Lawyer in Lyon',
     ogDescription: 'Employment disputes and dismissal, harassment, unfitness for work, work and road accidents, occupational diseases, social security disputes in Lyon.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-en.jpg`,
     canonical: `${Constants.HOSTNAME}/en/domaines`
   },
   fr: {
@@ -19,7 +19,7 @@ const DomainMetaTranslations: PageMetaTranslations = {
     description: 'Litiges du travail et licenciement, harcèlement, inaptitude, accidents du travail et de la route, maladies professionnelles, litiges avec la Sécurité sociale.',
     ogTitle: 'Licenciement, harcèlement, accident du travail | Avocate Lyon',
     ogDescription: 'Litiges du travail et licenciement, harcèlement, inaptitude, accidents du travail et de la route, maladies professionnelles, litiges avec la Sécurité sociale.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr/domaines`
   }
 };
