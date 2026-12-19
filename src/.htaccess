@@ -4,6 +4,10 @@
 # (DirectorySlash), and turning it off needs AllowOverride Indexes, which the host does not grant (error 500).
 RewriteEngine On
 
+# www. -> the bare domain, in one hop (works once www has a DNS record and is an address of the site)
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
 # Unknown URLs answer a real 404 (not a "soft 404"), with the client-side app, which sends visitors home
 ErrorDocument 404 /index.csr.html
 
