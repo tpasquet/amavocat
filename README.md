@@ -42,8 +42,16 @@ every page to a trailing-slash URL, and lets unknown URLs answer a real 404.
 page uses it in the title, h1, headings, description and body, and whether another page matches it better.
 Keep `seo/keywords.json` up to date with the queries Search Console shows.
 
+`npm run seo:gsc -- --out gsc.json` reads the last 90 days of Google Search Console data (queries, pages, clicks,
+impressions, positions) with a service account, read-only. Then `npm run seo:keywords -- --gsc gsc.json` adds the real
+numbers to each target query and lists the queries people type that no target covers yet.
+Setup: create a service account in a Google Cloud project with the Search Console API enabled, download its JSON key,
+add its e-mail as a "Restricted" user of the `sc-domain:aureliemanier-avocat.fr` property, and store the JSON as the
+repository secret `GSC_SERVICE_ACCOUNT_JSON` (locally: `GSC_KEY_FILE=key.json`). Without credentials the script skips.
+
 In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
-and `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand.
+`.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand, and
+`.github/workflows/seo-gsc.yml` publishes the Search Console keyword report every Monday (skipped until the secret exists).
 
 ## Running unit tests
 

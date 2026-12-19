@@ -6,7 +6,10 @@
  * way search engines do: title 40, h1 25, headings 15, description 10, body 10.
  * It also names the page that matches the query best, to spot a query answered by the wrong page.
  *
- * Run after `npm run build:prod`. Usage: node scripts/seo-keywords.mts [--json report.json] [--markdown report.md]
+ * With --gsc gsc.json (from scripts/seo-gsc.mts), adds the real Search Console impressions, clicks and position
+ * of each query, and lists the queries people type that no target covers.
+ *
+ * Run after `npm run build:prod`. Usage: node scripts/seo-keywords.mts [--gsc gsc.json] [--json report.json] [--markdown report.md]
  * Informational: always exits 0. Runs with Node's built-in TypeScript support (Node 22.18+).
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -93,11 +96,59 @@ for (const group of config.groups) {
   }
 }
 
+const arg = (name: string): string | undefined => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+
+// Real search data from Search Console (scripts/seo-gsc.mts), when available
+interface GscRow { query: string; page: string; clicks: number; impressions: number; position: number }
+const gscFile = arg('--gsc');
+const gsc: { startDate: string; endDate: string; rows: GscRow[] } | undefined = gscFile ? JSON.parse(readFileSync(gscFile, 'utf8')) : undefined;
+/** A Search Console query counts for a target when it contains every meaningful word of it ("avocat licenciement lyon 3"). */
+const gscFor = (query: string): GscRow[] => {
+  const target = words(query);
+  return (gsc?.rows ?? []).filter((row) => {
+    const rowWords = new Set(words(row.query));
+    return target.every((w) => rowWords.has(w));
+  });
+};
+const stats = (list: GscRow[]) => {
+  const impressions = list.reduce((sum, r) => sum + r.impressions, 0);
+  const clicks = list.reduce((sum, r) => sum + r.clicks, 0);
+  const position = impressions ? list.reduce((sum, r) => sum + r.position * r.impressions, 0) / impressions : 0;
+  const byPage = new Map<string, number>();
+  for (const r of list) byPage.set(r.page, (byPage.get(r.page) ?? 0) + r.impressions);
+  const topPage = [...byPage].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return { impressions, clicks, position, topPage: topPage ? new URL(topPage).pathname.replace(/\/$/, '') || '/' : undefined };
+};
+
 const label = (s: number): string => (s >= 65 ? 'strong' : s >= 25 ? 'partial' : s > 0 ? 'weak' : 'missing');
-const lines: string[] = ['| Topic | Query | P | Target page | Score | Found in | Better page |', '|---|---|---|---|---|---|---|'];
+const header = gsc
+  ? ['| Topic | Query | P | Target page | Score | Found in | Better page | Impr. | Clicks | Pos. | Google shows |', '|---|---|---|---|---|---|---|---|---|---|---|']
+  : ['| Topic | Query | P | Target page | Score | Found in | Better page |', '|---|---|---|---|---|---|---|'];
+const lines: string[] = [...header];
 for (const r of rows) {
-  lines.push(`| ${r.topic} | ${r.query} | ${r.priority} | ${r.page} | ${r.score} (${label(r.score)}) | ${r.found.join(', ') || '–'} | ${r.best !== r.page ? `${r.best} (${r.bestScore})` : ''} |`);
+  let line = `| ${r.topic} | ${r.query} | ${r.priority} | ${r.page} | ${r.score} (${label(r.score)}) | ${r.found.join(', ') || '–'} | ${r.best !== r.page ? `${r.best} (${r.bestScore})` : ''} |`;
+  if (gsc) {
+    const st = stats(gscFor(r.query));
+    line += st.impressions ? ` ${st.impressions} | ${st.clicks} | ${st.position.toFixed(1)} | ${st.topPage !== r.page ? st.topPage : ''} |` : ' 0 | 0 | – | |';
+  }
+  lines.push(line);
 }
+
+// Queries people actually type that no target covers: candidates for seo/keywords.json
+if (gsc) {
+  const covered = (query: string): boolean => rows.some((r) => { const q = new Set(words(query)); return words(r.query).every((w) => q.has(w)); });
+  const byQuery = new Map<string, GscRow[]>();
+  for (const row of gsc.rows) byQuery.set(row.query, [...(byQuery.get(row.query) ?? []), row]);
+  const discovered = [...byQuery]
+    .filter(([query]) => !covered(query))
+    .map(([query, list]) => ({ query, ...stats(list) }))
+    .sort((a, b) => b.impressions - a.impressions)
+    .slice(0, 20);
+  lines.push('', `Search Console ${gsc.startDate} → ${gsc.endDate}: top queries not covered by seo/keywords.json`, '', '| Query | Impr. | Clicks | Pos. | Page |', '|---|---|---|---|---|');
+  for (const d of discovered) lines.push(`| ${d.query} | ${d.impressions} | ${d.clicks} | ${d.position.toFixed(1)} | ${d.topPage ?? ''} |`);
+  if (!discovered.length) lines.push('| (none) | | | | |');
+}
+
 const summary = (['strong', 'partial', 'weak', 'missing'] as const).map((l) => `${l}: ${rows.filter((r) => label(r.score) === l).length}`).join(', ');
 const p1Missing = rows.filter((r) => r.priority === 1 && r.score < 25).map((r) => r.query);
 
@@ -106,7 +157,6 @@ console.log(`\nWords in <main>: ${[...wordCounts].map(([p, n]) => `${p} ${n}`).j
 console.log(`${rows.length} queries: ${summary}`);
 if (p1Missing.length) console.log(`Priority 1 queries weak or missing on their page: ${p1Missing.join('; ')}`);
 
-const arg = (name: string): string | undefined => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 const jsonOut = arg('--json');
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ rows, wordCounts: Object.fromEntries(wordCounts) }, null, 2));
 const mdOut = arg('--markdown');
