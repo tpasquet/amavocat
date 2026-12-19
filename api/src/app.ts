@@ -62,23 +62,6 @@ export async function buildApp(opts: {
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 
-  // TEMPORARY diagnostic: shows the proxy headers seen by the API and the resulting rate-limit key,
-  // to check in production that a client cannot spoof X-Real-IP. Remove once checked.
-  app.get('/api/health/client', async (request, reply) => {
-    reply.header('cache-control', 'no-store');
-    const forwardedFor = request.headers['x-forwarded-for'];
-    return {
-      remoteAddress: request.socket.remoteAddress ?? null,
-      forwardedFor: (Array.isArray(forwardedFor) ? forwardedFor.join(',') : (forwardedFor ?? ''))
-        .split(',')
-        .map((entry) => entry.trim())
-        .filter(Boolean),
-      forwardedHeaders: Object.keys(request.headers).filter((name) => /forwarded|real-ip|client-ip/i.test(name)),
-      realIp: request.headers['x-real-ip'] ?? null,
-      rateLimitKey: clientIp(request),
-    };
-  });
-
   return app;
 }
 
