@@ -8,7 +8,7 @@
                     <p class="intro-text" [innerHTML]="'home.intro' | translate"></p>
                     <div class="hero-actions">
                         <a class="cta-button cta-button--primary" [routerLink]="['/', language, 'contact']">{{ 'home.cta.appointment' | translate }}</a>
-                        <a class="cta-button cta-button--outline" [routerLink]="['/', language, 'domaines']">{{ 'home.cta.domains' | translate }}</a>
+                        <a class="cta-button cta-button--outline" [routerLink]="['/', language, 'domaines']"><span>{{ 'home.cta.domains' | translate }}</span></a>
                     </div>
                 </div>
                 <img class="profile-image"
@@ -23,37 +23,37 @@
             </section>
 
             <section class="bloc">
-                <h2 class="bloc-title big-underline">{{ 'home.expertise.title' | translate }}</h2>
+                <h2 class="bloc-title"><span class="highlight">{{ 'home.expertise.title' | translate }}</span></h2>
                 <p [innerHTML]="'home.expertise.description' | translate"></p>
                 <app-expertise-grid itemsKey="home.expertise.items"></app-expertise-grid>
             </section>
 
             <section class="bloc">
-                <h2 class="bloc-title big-underline">{{ 'home.support.title' | translate }}</h2>
+                <h2 class="bloc-title"><span class="highlight">{{ 'home.support.title' | translate }}</span></h2>
                 <p [innerHTML]="'home.support.paragraph1' | translate"></p>
                 <p [innerHTML]="'home.support.paragraph2' | translate"></p>
                 <p [innerHTML]="'home.support.paragraph3' | translate"></p>
             </section>
 
             <section class="bloc">
-                <h2 class="bloc-title big-underline">{{ 'home.consultations.title' | translate }}</h2>
+                <h2 class="bloc-title"><span class="highlight">{{ 'home.consultations.title' | translate }}</span></h2>
                 <p [innerHTML]="'home.consultations.description' | translate"></p>
                 <ul class="consultation-tiles">
-                    <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.office' | translate"></span></li>
-                    <li><i class="bi bi-camera-video" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.video' | translate"></span></li>
-                    <li><i class="bi bi-telephone" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.phone' | translate"></span></li>
+                    <li><i class="ph ph-map-pin" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.office' | translate"></span></li>
+                    <li><i class="ph ph-video-camera" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.video' | translate"></span></li>
+                    <li><i class="ph ph-phone" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.phone' | translate"></span></li>
                 </ul>
             </section>
 
             <section class="bloc">
-                <h2 class="bloc-title big-underline">{{ 'home.values.title' | translate }}</h2>
+                <h2 class="bloc-title"><span class="highlight">{{ 'home.values.title' | translate }}</span></h2>
                 <ul class="values-grid">
-                    <li><i class="bi bi-chat-left-text" aria-hidden="true"></i><span [innerHTML]="'home.values.items.simple' | translate"></span></li>
-                    <li><i class="bi bi-people" aria-hidden="true"></i><span [innerHTML]="'home.values.items.amicable' | translate"></span></li>
-                    <li><i class="bi bi-lock" aria-hidden="true"></i><span [innerHTML]="'home.values.items.secret' | translate"></span></li>
-                    <li><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i><span [innerHTML]="'home.values.items.trust' | translate"></span></li>
-                    <li><i class="bi bi-cash-coin" aria-hidden="true"></i><span [innerHTML]="'home.values.items.fees' | translate"></span></li>
-                    <li><i class="bi bi-signpost-split" aria-hidden="true"></i><span [innerHTML]="'home.values.items.transparent' | translate"></span></li>
+                    <li><i class="ph ph-chat-text" aria-hidden="true"></i><span [innerHTML]="'home.values.items.simple' | translate"></span></li>
+                    <li><i class="ph ph-handshake" aria-hidden="true"></i><span [innerHTML]="'home.values.items.amicable' | translate"></span></li>
+                    <li><i class="ph ph-lock-simple" aria-hidden="true"></i><span [innerHTML]="'home.values.items.secret' | translate"></span></li>
+                    <li><i class="ph ph-seal-check" aria-hidden="true"></i><span [innerHTML]="'home.values.items.trust' | translate"></span></li>
+                    <li><i class="ph ph-coins" aria-hidden="true"></i><span [innerHTML]="'home.values.items.fees' | translate"></span></li>
+                    <li><i class="ph ph-signpost" aria-hidden="true"></i><span [innerHTML]="'home.values.items.transparent' | translate"></span></li>
                 </ul>
             </section>
 

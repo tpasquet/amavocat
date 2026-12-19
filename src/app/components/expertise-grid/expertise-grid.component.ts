@@ -31,25 +31,25 @@ export class ExpertiseGridComponent {
     {
       key: 'labor',
       items: [
-        { key: 'litigation', icon: 'bi-briefcase' },
-        { key: 'safety', icon: 'bi-shield-check' },
-        { key: 'harassment', icon: 'bi-person-exclamation' },
-        { key: 'inaptitude', icon: 'bi-clipboard2-pulse' }
+        { key: 'litigation', icon: 'ph-briefcase' },
+        { key: 'safety', icon: 'ph-shield-check' },
+        { key: 'harassment', icon: 'ph-user-minus' },
+        { key: 'inaptitude', icon: 'ph-clipboard-text' }
       ]
     },
     {
       key: 'socialSecurity',
       items: [
-        { key: 'accidents', icon: 'bi-bandaid' },
-        { key: 'diseases', icon: 'bi-lungs' },
-        { key: 'disability', icon: 'bi-percent' },
-        { key: 'organisms', icon: 'bi-building' }
+        { key: 'accidents', icon: 'ph-bandaids' },
+        { key: 'diseases', icon: 'ph-stethoscope' },
+        { key: 'disability', icon: 'ph-percent' },
+        { key: 'organisms', icon: 'ph-bank' }
       ]
     },
     {
       key: 'personalInjury',
       items: [
-        { key: 'trafficAccidents', icon: 'bi-car-front' }
+        { key: 'trafficAccidents', icon: 'ph-car-profile' }
       ]
     }
   ];

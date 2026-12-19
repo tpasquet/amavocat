@@ -3,8 +3,7 @@
 .footer-container {
     width: 100%;
     padding: 2.5rem 1rem 1.25rem;
-    background-color: $primary;
-    border-top: 4px solid $secondary;
+    background-color: $dark;
     color: #fff;
 
     @media (min-width: 768px) {
@@ -18,11 +17,11 @@
 
         &:hover,
         &:focus-visible {
-            color: $light;
+            color: #fff;
             text-decoration: underline;
         }
 
-        // The default focus ring is the footer's own blue: white stays visible on it
+        // The default focus ring is close to the footer's own blue: white stays visible on it
         &:focus-visible {
             outline-color: #fff;
         }
@@ -30,7 +29,7 @@
 }
 
 .footer-content {
-    max-width: 1200px;
+    max-width: $container - 64px;
     margin: 0 auto;
 }
 
@@ -72,18 +71,19 @@
         flex-shrink: 0;
         height: 1lh;
         margin-right: 0.4rem;
-        color: $secondary;
+        color: rgba(255, 255, 255, 0.75);
     }
 }
 
 .footer-name {
-    font-size: 1.1rem !important;
-    font-weight: 700;
+    font-family: $font-serif;
+    font-size: 1.3rem !important;
+    font-weight: 600;
     margin-bottom: 0.5rem !important;
 }
 
 .footer-tagline {
-    color: $secondary;
+    color: rgba(255, 255, 255, 0.75);
     line-height: 1.4 !important;
 }
 
@@ -93,7 +93,7 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: $secondary;
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .footer-address {
