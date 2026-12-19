@@ -30,7 +30,8 @@
     "seo:check": "node scripts/seo-check.mts",
     "seo:lighthouse": "npx -y @lhci/cli@0.15 autorun",
     "seo:live": "node scripts/seo-live-check.mts",
-    "icons": "node scripts/subset-icons.mts"
+    "icons": "node scripts/subset-icons.mts",
+    "seo:keywords": "node scripts/seo-keywords.mts"
   },
   "private": true,
   "dependencies": {

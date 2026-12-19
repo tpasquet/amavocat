@@ -1,0 +1,82 @@
+{
+  "$comment": "Target search queries and the page meant to rank for each. Checked by scripts/seo-keywords.mts on the build. Never target 'spécialiste/spécialisé' (bar rules). Priority: 1 = main business, 3 = long tail. Replace the estimates with real impressions from Search Console once available.",
+  "groups": [
+    {
+      "topic": "Cabinet (marque + local)",
+      "page": "/fr",
+      "keywords": [
+        { "query": "avocat droit social Lyon", "priority": 1 },
+        { "query": "avocat droit du travail Lyon", "priority": 1 },
+        { "query": "avocat dommage corporel Lyon", "priority": 1 },
+        { "query": "avocate Lyon 3", "priority": 2 },
+        { "query": "Aurélie Manier avocat", "priority": 1 }
+      ]
+    },
+    {
+      "topic": "Licenciement",
+      "page": "/fr/domaines",
+      "keywords": [
+        { "query": "avocat licenciement Lyon", "priority": 1 },
+        { "query": "contester un licenciement", "priority": 2 },
+        { "query": "licenciement abusif", "priority": 2 },
+        { "query": "licenciement pour faute grave", "priority": 3 },
+        { "query": "rupture conventionnelle", "priority": 2 },
+        { "query": "avocat prud'hommes Lyon", "priority": 1 },
+        { "query": "conseil de prud'hommes", "priority": 2 }
+      ]
+    },
+    {
+      "topic": "Harcèlement et inaptitude",
+      "page": "/fr/domaines",
+      "keywords": [
+        { "query": "avocat harcèlement moral au travail", "priority": 2 },
+        { "query": "harcèlement moral au travail", "priority": 2 },
+        { "query": "licenciement pour inaptitude", "priority": 2 },
+        { "query": "burn-out", "priority": 3 }
+      ]
+    },
+    {
+      "topic": "Accident du travail et maladie professionnelle",
+      "page": "/fr/domaines",
+      "keywords": [
+        { "query": "avocat accident du travail Lyon", "priority": 1 },
+        { "query": "faute inexcusable de l'employeur", "priority": 1 },
+        { "query": "maladie professionnelle", "priority": 2 },
+        { "query": "reconnaissance de maladie professionnelle", "priority": 2 },
+        { "query": "taux d'incapacité permanente", "priority": 3 },
+        { "query": "rente accident du travail", "priority": 3 }
+      ]
+    },
+    {
+      "topic": "Sécurité sociale",
+      "page": "/fr/domaines",
+      "keywords": [
+        { "query": "contester une décision de la CPAM", "priority": 2 },
+        { "query": "avocat litige CPAM", "priority": 2 },
+        { "query": "pôle social du tribunal judiciaire", "priority": 3 },
+        { "query": "commission de recours amiable", "priority": 3 }
+      ]
+    },
+    {
+      "topic": "Accident de la route et dommage corporel",
+      "page": "/fr/domaines",
+      "keywords": [
+        { "query": "avocat accident de la route Lyon", "priority": 1 },
+        { "query": "indemnisation victime accident de la route", "priority": 1 },
+        { "query": "loi Badinter", "priority": 3 },
+        { "query": "offre d'indemnisation assurance", "priority": 2 },
+        { "query": "expertise médicale", "priority": 2 },
+        { "query": "préjudice corporel", "priority": 2 }
+      ]
+    },
+    {
+      "topic": "Prise de rendez-vous",
+      "page": "/fr/contact",
+      "keywords": [
+        { "query": "rendez-vous avocat Lyon", "priority": 2 },
+        { "query": "consultation avocat en visio", "priority": 2 },
+        { "query": "honoraires avocat droit du travail", "priority": 2 }
+      ]
+    }
+  ]
+}
