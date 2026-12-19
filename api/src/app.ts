@@ -60,6 +60,22 @@ export async function buildApp(opts: {
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 
+  // TEMPORARY diagnostic: shows the proxy chain in front of the API, to choose the right trustProxy
+  // value (spoofable X-Forwarded-For entries currently bypass the rate limits). Remove once set.
+  app.get('/api/health/client', async (request, reply) => {
+    reply.header('cache-control', 'no-store');
+    const forwardedFor = request.headers['x-forwarded-for'];
+    return {
+      remoteAddress: request.socket.remoteAddress ?? null,
+      forwardedFor: (Array.isArray(forwardedFor) ? forwardedFor.join(',') : (forwardedFor ?? ''))
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean),
+      forwardedHeaders: Object.keys(request.headers).filter((name) => /forwarded|real-ip|client-ip/i.test(name)),
+      resolvedIp: request.ip,
+    };
+  });
+
   return app;
 }
 
