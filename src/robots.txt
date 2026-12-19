@@ -1,10 +1,7 @@
 # robots.txt pour aureliemanier-avocat.fr
+# Tous les robots sont autorisés, y compris ceux des moteurs de réponse IA (OAI-SearchBot, ClaudeBot,
+# PerplexityBot...) : le site doit pouvoir être cité dans leurs réponses. Résumé pour ces assistants : /llms.txt
 User-agent: *
 Allow: /
 
-# Sitemap
 Sitemap: https://aureliemanier-avocat.fr/sitemap.xml
-
-# Disallow admin or private areas if any
-# Disallow: /admin/
-# Disallow: /private/
