@@ -49,3 +49,5 @@ nul
 
 # Content fetched from the backoffice API at build time (scripts/fetch-content.mts)
 /generated
+lighthouse-report/
+.lighthouseci/

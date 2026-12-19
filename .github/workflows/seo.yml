@@ -1,0 +1,44 @@
+name: SEO
+
+on:
+  # Static checks and Lighthouse on every pull request that touches the site (live checks: seo-live.yml)
+  pull_request:
+    paths-ignore: ['api/**', 'projects/admin/**', '.github/workflows/api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-checks:
+    name: Build checks (pages, sitemap, Lighthouse)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Built without CONTENT_API_URL: no articles, so a PR never depends on the production API
+      - run: npm run build:prod
+
+      - name: SEO check of the prerendered pages
+        run: npm run seo:check -- --json seo-report.json
+
+      - name: Lighthouse (mobile, simulated slow 4G)
+        if: success() || failure()
+        run: npm run seo:lighthouse
+
+      - name: Keep the reports
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-reports
+          path: |
+            seo-report.json
+            lighthouse-report/
+          retention-days: 30

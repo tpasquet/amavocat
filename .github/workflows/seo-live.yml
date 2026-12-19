@@ -1,0 +1,26 @@
+name: SEO (live site)
+
+on:
+  # Every Monday at 7:00 Paris time (6:00 UTC in winter); GitHub emails the repository owner when it fails
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  # When the check itself changes, so the change is tested against the real site
+  pull_request:
+    paths: ['scripts/seo-live-check.mts', '.github/workflows/seo-live.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  live-checks:
+    name: Redirects, 404, sitemap, headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm run seo:live

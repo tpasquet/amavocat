@@ -20,6 +20,23 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 
 `src/.htaccess` (Apache, Alwaysdata) serves these files under URLs without a trailing slash and falls back to `index.csr.html` (the client-side app) for any other URL.
 
+## SEO checks
+
+Three levels, from fastest to most realistic:
+
+- `npm run build:prod && npm run seo:check`: reads every prerendered page and checks titles and descriptions
+  (presence, length, duplicates), canonical, reciprocal hreflang, Open Graph image, single `<h1>`, image `alt`
+  and size, JSON-LD validity, internal links, sitemap/robots consistency, and the bar's ethics wording
+  ("spécialisé" is reserved to certified specialists). Errors fail the command; warnings do not.
+- `npm run seo:lighthouse`: Lighthouse (mobile) on the main pages of the build. SEO must score 100,
+  accessibility 95+, CLS under 0.1; performance and LCP are reported as warnings. Reports go to
+  `lighthouse-report/`. Locally, set `CHROME_PATH` if Chrome is not found.
+- `npm run seo:live [origin]`: checks the real server: http/www redirects, real 404s, sitemap URLs answering 200
+  with a matching canonical, compression, cache and HSTS headers.
+
+In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
+and `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
