@@ -69,6 +69,23 @@ describe('auth', () => {
     expect(blocked.statusCode).toBe(429);
   });
 
+  it('ignores client-supplied X-Forwarded-For when limiting login attempts', async () => {
+    for (let i = 0; i < 5; i++) {
+      await login({ ...credentials, password: 'nope' }, { 'x-forwarded-for': `203.0.113.${i}` });
+    }
+    const blocked = await login(credentials, { 'x-forwarded-for': '203.0.113.99' });
+    expect(blocked.statusCode).toBe(429);
+  });
+
+  it('limits each visitor separately behind the local proxy (X-Real-IP)', async () => {
+    for (let i = 0; i < 5; i++) {
+      await login({ ...credentials, password: 'nope' }, { 'x-real-ip': '203.0.113.1' });
+    }
+    expect((await login(credentials, { 'x-real-ip': '203.0.113.1' })).statusCode).toBe(429);
+    // Another visitor is not locked out by the first one
+    expect((await login(credentials, { 'x-real-ip': '198.51.100.2' })).statusCode).toBe(200);
+  });
+
   it('refuses state-changing requests from unknown origins', async () => {
     const foreign = await login(credentials, { origin: 'https://evil.example' });
     expect(foreign.statusCode).toBe(403);

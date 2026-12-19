@@ -12,6 +12,7 @@ import { mediaRoutes } from './media/routes.js';
 import { adminRoutes } from './admin/routes.js';
 import { contactRoutes } from './contact/routes.js';
 import { smtpMailer, type Mailer } from './contact/mailer.js';
+import { clientIp } from './client-ip.js';
 
 export async function buildApp(opts: {
   config: Config;
@@ -25,14 +26,15 @@ export async function buildApp(opts: {
 
   const app = Fastify({
     logger: config.env === 'test' ? false : { level: config.env === 'production' ? 'info' : 'debug' },
-    // Alwaysdata serves Node sites behind its HTTP proxy
-    trustProxy: true,
+    // Alwaysdata's proxy sends X-Real-IP, not X-Forwarded-For: the client IP is resolved by clientIp().
+    // trustProxy: true would trust client-supplied X-Forwarded-For entries and let them bypass the rate limits.
+    trustProxy: false,
   });
 
   await app.register(cookie);
   await app.register(cors, { origin: config.corsOrigins, credentials: true });
   // Opt-in per route (login, contact form); other routes are not rate limited for now
-  await app.register(rateLimit, { global: false });
+  await app.register(rateLimit, { global: false, keyGenerator: clientIp });
 
   // Cookies are SameSite=Strict; also refuse state-changing requests coming from unknown origins
   app.addHook('onRequest', async (request, reply) => {
@@ -60,8 +62,8 @@ export async function buildApp(opts: {
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 
-  // TEMPORARY diagnostic: shows the proxy chain in front of the API, to choose the right trustProxy
-  // value (spoofable X-Forwarded-For entries currently bypass the rate limits). Remove once set.
+  // TEMPORARY diagnostic: shows the proxy headers seen by the API and the resulting rate-limit key,
+  // to check in production that a client cannot spoof X-Real-IP. Remove once checked.
   app.get('/api/health/client', async (request, reply) => {
     reply.header('cache-control', 'no-store');
     const forwardedFor = request.headers['x-forwarded-for'];
@@ -72,7 +74,8 @@ export async function buildApp(opts: {
         .map((entry) => entry.trim())
         .filter(Boolean),
       forwardedHeaders: Object.keys(request.headers).filter((name) => /forwarded|real-ip|client-ip/i.test(name)),
-      resolvedIp: request.ip,
+      realIp: request.headers['x-real-ip'] ?? null,
+      rateLimitKey: clientIp(request),
     };
   });
 
