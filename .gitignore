@@ -51,3 +51,6 @@ nul
 /generated
 lighthouse-report/
 .lighthouseci/
+
+# IndexNow list written during deploys
+indexnow-changed.txt

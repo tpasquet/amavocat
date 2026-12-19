@@ -1,0 +1,70 @@
+name: SEO (search data)
+
+on:
+  # Every Monday at 7:30 Paris time (6:30 UTC in winter), after the live check
+  schedule:
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  search-data:
+    name: Real search queries (Google, Bing) vs target keywords
+    runs-on: ubuntu-latest
+    env:
+      # Repository secrets (README, SEO checks). Each source is skipped while its secret is missing.
+      # JSON key of a Google service account added as a "Restricted" user of the Search Console property
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      # API key from Bing Webmaster Tools (Settings > API access)
+      BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+      CONFIGURED: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON != '' || secrets.BING_WEBMASTER_API_KEY != '' }}
+    steps:
+      - name: Skip when no search data access is set up
+        if: env.CONFIGURED != 'true'
+        run: echo "Neither GSC_SERVICE_ACCOUNT_JSON nor BING_WEBMASTER_API_KEY is set; nothing to do. See README (SEO checks)." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - if: env.CONFIGURED == 'true'
+        uses: actions/checkout@v4
+
+      - if: env.CONFIGURED == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - if: env.CONFIGURED == 'true'
+        run: npm ci
+
+      - if: env.CONFIGURED == 'true'
+        run: npm run build:prod
+
+      - name: Google Search Console, last 90 days
+        if: env.GSC_SERVICE_ACCOUNT_JSON != ''
+        run: npm run seo:gsc -- --out gsc.json
+
+      - name: Bing Webmaster Tools, last 90 days
+        if: env.BING_WEBMASTER_API_KEY != ''
+        run: npm run seo:bing -- --out bing.json
+
+      - name: Keyword report with real impressions, clicks and positions
+        if: env.CONFIGURED == 'true'
+        run: |
+          flags=()
+          [ -f gsc.json ] && flags+=(--gsc gsc.json)
+          [ -f bing.json ] && flags+=(--bing bing.json)
+          npm run seo:keywords -- "${flags[@]}" --markdown keywords-search-data-report.md
+          cat keywords-search-data-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the reports
+        if: env.CONFIGURED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-data-reports
+          path: |
+            gsc.json
+            bing.json
+            keywords-search-data-report.md
+          if-no-files-found: ignore
+          retention-days: 90

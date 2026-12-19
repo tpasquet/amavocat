@@ -36,6 +36,7 @@
               "src/.htaccess",
               "src/robots.txt",
               "src/llms.txt",
+              "src/3f8a7b810c040bf9dae388bc03d95698.txt",
               {
                 "glob": "sitemap.xml",
                 "input": "generated",

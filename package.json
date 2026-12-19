@@ -32,7 +32,8 @@
     "seo:live": "node scripts/seo-live-check.mts",
     "icons": "node scripts/subset-icons.mts",
     "seo:keywords": "node scripts/seo-keywords.mts",
-    "seo:gsc": "node scripts/seo-gsc.mts"
+    "seo:gsc": "node scripts/seo-gsc.mts",
+    "seo:bing": "node scripts/seo-bing.mts"
   },
   "private": true,
   "dependencies": {

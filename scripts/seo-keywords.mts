@@ -6,10 +6,10 @@
  * way search engines do: title 40, h1 25, headings 15, description 10, body 10.
  * It also names the page that matches the query best, to spot a query answered by the wrong page.
  *
- * With --gsc gsc.json (from scripts/seo-gsc.mts), adds the real Search Console impressions, clicks and position
- * of each query, and lists the queries people type that no target covers.
+ * With --gsc gsc.json (scripts/seo-gsc.mts) and/or --bing bing.json (scripts/seo-bing.mts), adds the real
+ * impressions, clicks and position of each query, and lists the queries people type that no target covers.
  *
- * Run after `npm run build:prod`. Usage: node scripts/seo-keywords.mts [--gsc gsc.json] [--json report.json] [--markdown report.md]
+ * Run after `npm run build:prod`. Usage: node scripts/seo-keywords.mts [--gsc gsc.json] [--bing bing.json] [--json report.json] [--markdown report.md]
  * Informational: always exits 0. Runs with Node's built-in TypeScript support (Node 22.18+).
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -98,53 +98,56 @@ for (const group of config.groups) {
 
 const arg = (name: string): string | undefined => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 
-// Real search data from Search Console (scripts/seo-gsc.mts), when available
-interface GscRow { query: string; page: string; clicks: number; impressions: number; position: number }
-const gscFile = arg('--gsc');
-const gsc: { startDate: string; endDate: string; rows: GscRow[] } | undefined = gscFile ? JSON.parse(readFileSync(gscFile, 'utf8')) : undefined;
-/** A Search Console query counts for a target when it contains every meaningful word of it ("avocat licenciement lyon 3"). */
-const gscFor = (query: string): GscRow[] => {
+// Real search data, when available: Google Search Console (scripts/seo-gsc.mts) and Bing (scripts/seo-bing.mts).
+// Same file format; Bing has no page per query, so its rows have page ''.
+interface SearchRow { query: string; page: string; clicks: number; impressions: number; position: number }
+interface SearchData { startDate: string; endDate: string; rows: SearchRow[] }
+const sources = ([['Google', '--gsc'], ['Bing', '--bing']] as const)
+  .filter(([, option]) => arg(option))
+  .map(([name, option]) => ({ name, data: JSON.parse(readFileSync(arg(option)!, 'utf8')) as SearchData }));
+/** A real query counts for a target when it contains every meaningful word of it ("avocat licenciement lyon 3"). */
+const rowsFor = (data: SearchData, query: string): SearchRow[] => {
   const target = words(query);
-  return (gsc?.rows ?? []).filter((row) => {
+  return data.rows.filter((row) => {
     const rowWords = new Set(words(row.query));
     return target.every((w) => rowWords.has(w));
   });
 };
-const stats = (list: GscRow[]) => {
+const stats = (list: SearchRow[]) => {
   const impressions = list.reduce((sum, r) => sum + r.impressions, 0);
   const clicks = list.reduce((sum, r) => sum + r.clicks, 0);
   const position = impressions ? list.reduce((sum, r) => sum + r.position * r.impressions, 0) / impressions : 0;
   const byPage = new Map<string, number>();
-  for (const r of list) byPage.set(r.page, (byPage.get(r.page) ?? 0) + r.impressions);
+  for (const r of list) if (r.page) byPage.set(r.page, (byPage.get(r.page) ?? 0) + r.impressions);
   const topPage = [...byPage].sort((a, b) => b[1] - a[1])[0]?.[0];
   return { impressions, clicks, position, topPage: topPage ? new URL(topPage).pathname.replace(/\/$/, '') || '/' : undefined };
 };
 
 const label = (s: number): string => (s >= 65 ? 'strong' : s >= 25 ? 'partial' : s > 0 ? 'weak' : 'missing');
-const header = gsc
-  ? ['| Topic | Query | P | Target page | Score | Found in | Better page | Impr. | Clicks | Pos. | Google shows |', '|---|---|---|---|---|---|---|---|---|---|---|']
-  : ['| Topic | Query | P | Target page | Score | Found in | Better page |', '|---|---|---|---|---|---|---|'];
-const lines: string[] = [...header];
+const columns = ['Topic', 'Query', 'P', 'Target page', 'Score', 'Found in', 'Better page'];
+for (const { name } of sources) columns.push(`${name} impr.`, 'Clicks', 'Pos.', ...(name === 'Google' ? ['Google shows'] : []));
+const lines: string[] = [`| ${columns.join(' | ')} |`, `|${'---|'.repeat(columns.length)}`];
 for (const r of rows) {
-  let line = `| ${r.topic} | ${r.query} | ${r.priority} | ${r.page} | ${r.score} (${label(r.score)}) | ${r.found.join(', ') || '–'} | ${r.best !== r.page ? `${r.best} (${r.bestScore})` : ''} |`;
-  if (gsc) {
-    const st = stats(gscFor(r.query));
-    line += st.impressions ? ` ${st.impressions} | ${st.clicks} | ${st.position.toFixed(1)} | ${st.topPage !== r.page ? st.topPage : ''} |` : ' 0 | 0 | – | |';
+  const cells = [r.topic, r.query, String(r.priority), r.page, `${r.score} (${label(r.score)})`, r.found.join(', ') || '–', r.best !== r.page ? `${r.best} (${r.bestScore})` : ''];
+  for (const { name, data } of sources) {
+    const st = stats(rowsFor(data, r.query));
+    cells.push(String(st.impressions), String(st.clicks), st.impressions ? st.position.toFixed(1) : '–');
+    if (name === 'Google') cells.push(st.topPage && st.topPage !== r.page ? st.topPage : '');
   }
-  lines.push(line);
+  lines.push(`| ${cells.join(' | ')} |`);
 }
 
 // Queries people actually type that no target covers: candidates for seo/keywords.json
-if (gsc) {
-  const covered = (query: string): boolean => rows.some((r) => { const q = new Set(words(query)); return words(r.query).every((w) => q.has(w)); });
-  const byQuery = new Map<string, GscRow[]>();
-  for (const row of gsc.rows) byQuery.set(row.query, [...(byQuery.get(row.query) ?? []), row]);
+const covered = (query: string): boolean => rows.some((r) => { const q = new Set(words(query)); return words(r.query).every((w) => q.has(w)); });
+for (const { name, data } of sources) {
+  const byQuery = new Map<string, SearchRow[]>();
+  for (const row of data.rows) byQuery.set(row.query, [...(byQuery.get(row.query) ?? []), row]);
   const discovered = [...byQuery]
     .filter(([query]) => !covered(query))
     .map(([query, list]) => ({ query, ...stats(list) }))
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, 20);
-  lines.push('', `Search Console ${gsc.startDate} → ${gsc.endDate}: top queries not covered by seo/keywords.json`, '', '| Query | Impr. | Clicks | Pos. | Page |', '|---|---|---|---|---|');
+  lines.push('', `${name} ${data.startDate} → ${data.endDate}: top queries not covered by seo/keywords.json`, '', '| Query | Impr. | Clicks | Pos. | Page |', '|---|---|---|---|---|');
   for (const d of discovered) lines.push(`| ${d.query} | ${d.impressions} | ${d.clicks} | ${d.position.toFixed(1)} | ${d.topPage ?? ''} |`);
   if (!discovered.length) lines.push('| (none) | | | | |');
 }

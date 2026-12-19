@@ -49,9 +49,18 @@ Setup: create a service account in a Google Cloud project with the Search Consol
 add its e-mail as a "Restricted" user of the `sc-domain:aureliemanier-avocat.fr` property, and store the JSON as the
 repository secret `GSC_SERVICE_ACCOUNT_JSON` (locally: `GSC_KEY_FILE=key.json`). Without credentials the script skips.
 
+`npm run seo:bing -- --out bing.json` does the same with Bing Webmaster Tools (whose index feeds ChatGPT search and
+Copilot): API key from Bing Webmaster Tools > Settings > API access, stored as the repository secret
+`BING_WEBMASTER_API_KEY`. Bing gives no page per query. `seo:keywords` accepts `--gsc` and `--bing` together.
+
+IndexNow: on every deploy, `scripts/indexnow.mts` tells Bing, Yandex, Seznam and the other IndexNow engines which
+sitemap pages changed (fingerprint of title, description, canonical and main text, compared with the live
+`/indexnow.json`). The public key is the file `src/<key>.txt`, served at the site root. No account needed.
+
 In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
 `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand, and
-`.github/workflows/seo-gsc.yml` publishes the Search Console keyword report every Monday (skipped until the secret exists).
+`.github/workflows/seo-search-data.yml` publishes the keyword report with Google and Bing data every Monday (each source
+skipped until its secret exists).
 
 ## Running unit tests
 
