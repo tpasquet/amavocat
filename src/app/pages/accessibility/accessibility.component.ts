@@ -12,7 +12,7 @@ const AccessibilityMetaTranslations: PageMetaTranslations = {
     description: 'Accessibility statement of the website of Aurélie Manier, lawyer in Lyon: compliance, known limitations and how to report a problem.',
     ogTitle: 'Accessibility | Aurélie Manier - Lawyer',
     ogDescription: 'Accessibility statement: compliance, known limitations and how to report a problem.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-en.jpg`,
     canonical: `${Constants.HOSTNAME}/en/accessibilite`
   },
   fr: {
@@ -20,7 +20,7 @@ const AccessibilityMetaTranslations: PageMetaTranslations = {
     description: 'Déclaration d\'accessibilité du site de Maître Aurélie Manier, avocate à Lyon : conformité, limites connues et contact pour signaler un problème.',
     ogTitle: 'Accessibilité | Aurélie Manier - Avocate',
     ogDescription: 'Déclaration d\'accessibilité : conformité, limites connues et contact pour signaler un problème.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr/accessibilite`
   }
 };

@@ -12,7 +12,7 @@ const PrivacyMetaTranslations: PageMetaTranslations = {
     description: 'Privacy policy and personal data protection of the law office of Aurélie Manier in Lyon.',
     ogTitle: 'Privacy Policy | Aurélie Manier - Lawyer',
     ogDescription: 'Learn about our privacy policy and how your personal data is handled.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-en.jpg`,
     canonical: `${Constants.HOSTNAME}/en/politique-confidentialite`
   },
   fr: {
@@ -20,7 +20,7 @@ const PrivacyMetaTranslations: PageMetaTranslations = {
     description: 'Politique de confidentialité et protection des données personnelles du cabinet d\'avocat Aurélie Manier à Lyon.',
     ogTitle: 'Politique de Confidentialité | Aurélie Manier - Avocate',
     ogDescription: 'Découvrez notre politique de confidentialité et la gestion de vos données personnelles.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr/politique-confidentialite`
   }
 };

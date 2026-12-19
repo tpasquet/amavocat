@@ -16,7 +16,7 @@ const ContactMetaTranslations: PageMetaTranslations = {
     description: 'Book an appointment with Aurélie Manier, employment and personal injury lawyer: office at 90 rue Servient, Lyon 3rd, or by video call or phone.',
     ogTitle: 'Contact & Appointments | Aurélie Manier, Lawyer in Lyon',
     ogDescription: 'Book an appointment with Aurélie Manier, employment and personal injury lawyer: office at 90 rue Servient, Lyon 3rd, or by video call or phone.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-en.jpg`,
     canonical: `${Constants.HOSTNAME}/en/contact`
   },
   fr: {
@@ -24,7 +24,7 @@ const ContactMetaTranslations: PageMetaTranslations = {
     description: 'Prenez rendez-vous avec Maître Aurélie Manier, avocate en droit social et dommage corporel : cabinet au 90 rue Servient, Lyon 3e, en visio ou par téléphone.',
     ogTitle: 'Contact et rendez-vous | Aurélie Manier, avocate à Lyon',
     ogDescription: 'Prenez rendez-vous avec Maître Aurélie Manier, avocate en droit social et dommage corporel : cabinet au 90 rue Servient, Lyon 3e, en visio ou par téléphone.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr/contact`
   }
 };

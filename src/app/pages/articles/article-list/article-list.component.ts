@@ -14,7 +14,7 @@ const ArticlesMetaTranslations: PageMetaTranslations = {
     description: 'Articles by Aurélie Manier, lawyer in Lyon, on employment law, social security law and personal injury.',
     ogTitle: 'Articles | Aurélie Manier',
     ogDescription: 'Articles on employment law, social security law and personal injury.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-en.jpg`,
     canonical: `${Constants.HOSTNAME}/en/articles`
   },
   fr: {
@@ -22,7 +22,7 @@ const ArticlesMetaTranslations: PageMetaTranslations = {
     description: 'Articles de Maître Aurélie Manier, avocate à Lyon, en droit du travail, droit de la sécurité sociale et dommage corporel.',
     ogTitle: 'Articles | Aurélie Manier',
     ogDescription: 'Articles en droit du travail, droit de la sécurité sociale et dommage corporel.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr/articles`
   }
 };

@@ -1,4 +1,4 @@
-<nav class="navbar-desktop" *ngIf="!showBurgerMenu" [class.fixed-top]="isScrollingUp" [attr.aria-label]="'a11y.mainNav' | translate">
+<nav class="navbar-desktop" [class.fixed-top]="isScrollingUp" [attr.aria-label]="'a11y.mainNav' | translate">
     <a href="#main-content" class="skip-link" (click)="skipToContent($event)">{{ 'a11y.skipToContent' | translate }}</a>
     <div class="navbar-content">
         <a [routerLink]="['/', language]" class="navbar-title">
@@ -17,7 +17,7 @@
         </div>
     </div>
 </nav>
-<nav class="navbar-mobile-container" *ngIf="showBurgerMenu" [class.fixed-top]="isScrollingUp" [attr.aria-label]="'a11y.mainNav' | translate" (keydown)="onMobileNavKeydown($event)">
+<nav class="navbar-mobile-container" [class.fixed-top]="isScrollingUp" [attr.aria-label]="'a11y.mainNav' | translate" (keydown)="onMobileNavKeydown($event)">
     <a href="#main-content" class="skip-link" (click)="skipToContent($event)">{{ 'a11y.skipToContent' | translate }}</a>
     <a [routerLink]="['/', language]" class="navbar-mobile-title">
         <div class="navbar-mobile-name">{{ 'navbar.title' | translate }}</div>
@@ -26,7 +26,6 @@
     <button #burgerButton
             type="button"
             class="burger-menu-container"
-            *ngIf="showBurgerMenu"
             [ngClass]="{'opened': menuOpened}"
             (click)="onMenuClick()"
             [attr.aria-expanded]="menuOpened"
@@ -34,7 +33,7 @@
             aria-controls="mobile-menu">
         <app-burger-menu [class.active]="menuOpened"></app-burger-menu>
     </button>
-    <div class="menu-mobile-background" *ngIf="isMobile" [ngClass]="{'opened': menuOpened}"></div>
+    <div class="menu-mobile-background" [ngClass]="{'opened': menuOpened}"></div>
     <div class="menu-mobile" [ngClass]="{'opened': menuOpened}" id="mobile-menu">
         <ul>
             <li>

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import { BrowserModule, provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { TranslateLoader, TranslateModule, TranslationObject } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import en from '../assets/i18n/en.json';
@@ -68,7 +68,9 @@ export class BundledTranslateLoader implements TranslateLoader {
       }
     })
   ],
-  providers: [],
+  // Reuse the prerendered DOM instead of rebuilding the page when the app starts: the content (and the LCP
+  // image) stays in place, and clicks made before the app is ready are replayed
+  providers: [provideClientHydration(withEventReplay())],
   bootstrap: [AppComponent]
 })
 export class AppModule {}

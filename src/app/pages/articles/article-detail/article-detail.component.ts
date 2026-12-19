@@ -76,7 +76,7 @@ export class ArticleDetailComponent implements OnInit {
       description,
       ogTitle: article.title,
       ogDescription: description,
-      ogImage: article.image?.url ?? `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+      ogImage: article.image?.url ?? `${Constants.HOSTNAME}/assets/img/og-image-${lang}.jpg`,
       canonical: url(lang, article.slug),
       alternates,
     });

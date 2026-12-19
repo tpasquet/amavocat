@@ -23,6 +23,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Icon subset matches the icons used
+        run: npm run icons -- --check
+
       # Built without CONTENT_API_URL: no articles, so a PR never depends on the production API
       - run: npm run build:prod
 

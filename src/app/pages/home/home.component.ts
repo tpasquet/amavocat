@@ -11,7 +11,7 @@ const HomeMetaTranslations: PageMetaTranslations = {
     description: 'Aurélie Manier, lawyer in Lyon: dismissal, workplace harassment, work accidents, occupational diseases and road accidents. At the office, by video or phone.',
     ogTitle: 'Employment & Personal Injury Lawyer in Lyon | Aurélie Manier',
     ogDescription: 'Aurélie Manier, lawyer in Lyon: dismissal, workplace harassment, work accidents, occupational diseases and road accidents. At the office, by video or phone.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-en.jpg`,
     canonical: `${Constants.HOSTNAME}/en`
   },
   fr: {
@@ -19,7 +19,7 @@ const HomeMetaTranslations: PageMetaTranslations = {
     description: 'Maître Aurélie Manier, avocate à Lyon 3e : licenciement, harcèlement, accident du travail, maladie professionnelle, accident de la route. Cabinet ou visio.',
     ogTitle: 'Avocate droit social et dommage corporel à Lyon | Aurélie Manier',
     ogDescription: 'Maître Aurélie Manier, avocate à Lyon 3e : licenciement, harcèlement, accident du travail, maladie professionnelle, accident de la route. Cabinet ou visio.',
-    ogImage: `${Constants.HOSTNAME}/assets/img/profile-picture-home.jpg`,
+    ogImage: `${Constants.HOSTNAME}/assets/img/og-image-fr.jpg`,
     canonical: `${Constants.HOSTNAME}/fr`
   }
 };
