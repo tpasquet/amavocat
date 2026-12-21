@@ -90,13 +90,16 @@ async function ask(entry: PromptConfig): Promise<Result> {
 }
 
 const results: Result[] = [];
-for (const entry of config.prompts.filter((p) => !only || p.id === only)) {
+const selected = config.prompts.filter((p) => !only || p.id === only);
+if (!selected.length) throw new Error(`Unknown question id "${only}". Valid ids: ${config.prompts.map((p) => p.id).join(', ')}`);
+for (const entry of selected) {
   try {
     const result = await ask(entry);
     results.push(result);
     console.error(`${entry.id}: named=${result.named} cited=${result.citedFirmSite} found=${result.foundFirmSite}`);
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) throw error;
+    // Bad credentials or a federation rule that rejects the token: no point asking the other questions
+    if (error instanceof Anthropic.AuthenticationError || /Token exchange failed|authentication method/.test(String(error))) throw error;
     console.error(`::warning::${entry.id} failed: ${error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : (error as Error).message}`);
   }
 }
