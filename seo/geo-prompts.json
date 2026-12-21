@@ -2,7 +2,8 @@
   "$comment": "Questions a prospective client could ask an AI assistant. scripts/geo-citations.mts asks each one to Claude with web search and records whether the firm is named or linked. Keep them phrased like a real person, in French; change them rarely so months stay comparable.",
   "firm": {
     "names": ["Aurélie Manier", "Aurelie Manier", "Maître Manier", "Me Manier"],
-    "domain": "aureliemanier-avocat.fr"
+    "domain": "aureliemanier-avocat.fr",
+    "markers": ["rue servient", "07 69 99 75 60", "908 351 125"]
   },
   "prompts": [
     { "id": "travail-lyon", "topic": "Droit du travail", "prompt": "Quel avocat en droit du travail me conseillez-vous à Lyon ?" },
