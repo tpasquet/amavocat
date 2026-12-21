@@ -33,7 +33,8 @@
     "icons": "node scripts/subset-icons.mts",
     "seo:keywords": "node scripts/seo-keywords.mts",
     "seo:gsc": "node scripts/seo-gsc.mts",
-    "seo:bing": "node scripts/seo-bing.mts"
+    "seo:bing": "node scripts/seo-bing.mts",
+    "geo:citations": "node scripts/geo-citations.mts"
   },
   "private": true,
   "dependencies": {
@@ -60,6 +61,7 @@
     "@angular-devkit/build-angular": "^19.2.19",
     "@angular/cli": "~19.2.19",
     "@angular/compiler-cli": "^19.2.15",
+    "@anthropic-ai/sdk": "^1.24.0",
     "@phosphor-icons/web": "^2.1.2",
     "@types/jasmine": "~4.3.0",
     "jasmine-core": "~4.5.0",
