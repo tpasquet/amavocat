@@ -15,7 +15,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 interface PromptConfig { id: string; topic: string; prompt: string }
-interface Config { firm: { names: string[]; domain: string }; prompts: PromptConfig[] }
+// markers: details that identify the firm when the answer says "she" instead of repeating the name (brand question)
+interface Config { firm: { names: string[]; markers?: string[]; domain: string }; prompts: PromptConfig[] }
 interface Result {
   id: string;
   topic: string;
@@ -92,7 +93,7 @@ async function ask(entry: PromptConfig): Promise<Result> {
     id: entry.id,
     topic: entry.topic,
     prompt: entry.prompt,
-    named: config.firm.names.some((name) => folded.includes(fold(name))),
+    named: [...config.firm.names, ...(config.firm.markers ?? []), config.firm.domain].some((name) => folded.includes(fold(name))),
     citedFirmSite: [...[...citedUrls, ...fetchedUrls].map(host), ...mentionedHosts].some((h) => h.endsWith(config.firm.domain)),
     foundFirmSite: foundUrls.some((url) => host(url).endsWith(config.firm.domain)),
     citedDomains: [...new Set([...[...citedUrls, ...fetchedUrls].map(host), ...mentionedHosts])],
