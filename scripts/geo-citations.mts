@@ -50,6 +50,11 @@ async function ask(entry: PromptConfig): Promise<Result> {
     name: 'web_search',
     max_uses: 5,
     user_location: { type: 'approximate', city: 'Lyon', region: 'Auvergne-Rhône-Alpes', country: 'FR', timezone: 'Europe/Paris' },
+  }, {
+    // Lets Claude open a page, as assistants that browse do (without it, it only sees search snippets)
+    type: 'web_fetch_20260318',
+    name: 'web_fetch',
+    max_uses: 5,
   }];
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: entry.prompt }];
   const blocks: Anthropic.Beta.BetaContentBlock[] = [];
@@ -73,6 +78,11 @@ async function ask(entry: PromptConfig): Promise<Result> {
   const answer = blocks.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('').trim();
   const citedUrls = blocks.flatMap((b) => (b.type === 'text' ? (b.citations ?? []) : []))
     .flatMap((c) => ('url' in c && typeof c.url === 'string' ? [c.url] : []));
+  const fetchedUrls = blocks.flatMap((b) => (b.type === 'web_fetch_tool_result' && b.content.type === 'web_fetch_result' ? [b.content.url] : []));
+  const failedFetches = blocks.filter((b) => b.type === 'web_fetch_tool_result' && b.content.type !== 'web_fetch_result').length;
+  // Diagnostics: which kinds of blocks and citations the answer is made of
+  const count = (items: string[]): string => [...new Set(items)].map((k) => `${k}x${items.filter((i) => i === k).length}`).join(' ');
+  console.error(`${entry.id}: blocks ${count(blocks.map((b) => b.type))}; citations ${count(blocks.flatMap((b) => (b.type === 'text' ? (b.citations ?? []).map((c) => c.type) : [])))}; fetched ${fetchedUrls.join(' ') || 'none'}; failed fetches ${failedFetches}`);
   const foundUrls = blocks.flatMap((b) => (b.type === 'web_search_tool_result' && Array.isArray(b.content) ? b.content.map((r) => r.url) : []));
   const folded = fold(answer);
   return {
@@ -80,9 +90,9 @@ async function ask(entry: PromptConfig): Promise<Result> {
     topic: entry.topic,
     prompt: entry.prompt,
     named: config.firm.names.some((name) => folded.includes(fold(name))),
-    citedFirmSite: citedUrls.some((url) => host(url).endsWith(config.firm.domain)),
+    citedFirmSite: [...citedUrls, ...fetchedUrls].some((url) => host(url).endsWith(config.firm.domain)),
     foundFirmSite: foundUrls.some((url) => host(url).endsWith(config.firm.domain)),
-    citedDomains: [...new Set(citedUrls.map(host))],
+    citedDomains: [...new Set([...citedUrls, ...fetchedUrls].map(host))],
     answer,
     stopReason: response?.stop_reason ?? null,
     model: response?.model ?? MODEL,
@@ -118,7 +128,7 @@ const lines = [
   '',
   `Firm named in ${results.filter((r) => r.named).length}/${results.length} answers, its site cited in ${results.filter((r) => r.citedFirmSite).length}, found by the searches in ${results.filter((r) => r.foundFirmSite).length}.`,
   '',
-  '| Topic | Question | Named | Site cited | Site found | Sources cited |',
+  '| Topic | Question | Named | Site cited or read | Site found | Sources cited or read |',
   '|---|---|---|---|---|---|',
   ...results.map((r) => `| ${r.topic} | ${r.prompt} | ${yes(r.named)} | ${yes(r.citedFirmSite)} | ${yes(r.foundFirmSite)} | ${r.citedDomains.slice(0, 5).join(', ')} |`),
   '',
