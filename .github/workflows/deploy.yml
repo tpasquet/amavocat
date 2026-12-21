@@ -34,6 +34,11 @@ jobs:
           CONTENT_API_URL: ${{ vars.CONTENT_API_URL }}
         run: npm run build:prod
 
+      # Pages whose indexed content changed since the live version, for IndexNow (written before the upload)
+      - name: List changed pages for IndexNow
+        continue-on-error: true
+        run: node scripts/indexnow.mts prepare
+
       - name: Set up SSH key
         env:
           SSH_KEY: ${{ secrets.ALWAYSDATA_SSH_KEY }}
@@ -61,3 +66,8 @@ jobs:
             -e "ssh -i ~/.ssh/id_deploy" \
             dist/amavocat-app/browser/ \
             "$SSH_USER@$SSH_HOST:$DEPLOY_PATH"
+
+      # Bing (ChatGPT, Copilot), Yandex, Seznam... recrawl the changed pages. Never fails the deploy.
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: node scripts/indexnow.mts submit

@@ -42,8 +42,25 @@ every page to a trailing-slash URL, and lets unknown URLs answer a real 404.
 page uses it in the title, h1, headings, description and body, and whether another page matches it better.
 Keep `seo/keywords.json` up to date with the queries Search Console shows.
 
+`npm run seo:gsc -- --out gsc.json` reads the last 90 days of Google Search Console data (queries, pages, clicks,
+impressions, positions) with a service account, read-only. Then `npm run seo:keywords -- --gsc gsc.json` adds the real
+numbers to each target query and lists the queries people type that no target covers yet.
+Setup: create a service account in a Google Cloud project with the Search Console API enabled, download its JSON key,
+add its e-mail as a "Restricted" user of the `sc-domain:aureliemanier-avocat.fr` property, and store the JSON as the
+repository secret `GSC_SERVICE_ACCOUNT_JSON` (locally: `GSC_KEY_FILE=key.json`). Without credentials the script skips.
+
+`npm run seo:bing -- --out bing.json` does the same with Bing Webmaster Tools (whose index feeds ChatGPT search and
+Copilot): API key from Bing Webmaster Tools > Settings > API access, stored as the repository secret
+`BING_WEBMASTER_API_KEY`. Bing gives no page per query. `seo:keywords` accepts `--gsc` and `--bing` together.
+
+IndexNow: on every deploy, `scripts/indexnow.mts` tells Bing, Yandex, Seznam and the other IndexNow engines which
+sitemap pages changed (fingerprint of title, description, canonical and main text, compared with the live
+`/indexnow.json`). The public key is the file `src/<key>.txt`, served at the site root. No account needed.
+
 In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
-and `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand.
+`.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand, and
+`.github/workflows/seo-search-data.yml` publishes the keyword report with Google and Bing data every Monday (each source
+skipped until its secret exists).
 
 ## Running unit tests
 
