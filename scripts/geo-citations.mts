@@ -85,14 +85,17 @@ async function ask(entry: PromptConfig): Promise<Result> {
   console.error(`${entry.id}: blocks ${count(blocks.map((b) => b.type))}; citations ${count(blocks.flatMap((b) => (b.type === 'text' ? (b.citations ?? []).map((c) => c.type) : [])))}; fetched ${fetchedUrls.join(' ') || 'none'}; failed fetches ${failedFetches}`);
   const foundUrls = blocks.flatMap((b) => (b.type === 'web_search_tool_result' && Array.isArray(b.content) ? b.content.map((r) => r.url) : []));
   const folded = fold(answer);
+  // With dynamic search filtering the answer often carries no URL citation: also count the sites it names
+  const mentionedHosts = [...new Set((answer.toLowerCase().match(/(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:fr|com|org|net|eu|io|info|law)\b/g) ?? [])
+    .map((h) => h.replace(/^www\./, '')))];
   return {
     id: entry.id,
     topic: entry.topic,
     prompt: entry.prompt,
     named: config.firm.names.some((name) => folded.includes(fold(name))),
-    citedFirmSite: [...citedUrls, ...fetchedUrls].some((url) => host(url).endsWith(config.firm.domain)),
+    citedFirmSite: [...[...citedUrls, ...fetchedUrls].map(host), ...mentionedHosts].some((h) => h.endsWith(config.firm.domain)),
     foundFirmSite: foundUrls.some((url) => host(url).endsWith(config.firm.domain)),
-    citedDomains: [...new Set([...citedUrls, ...fetchedUrls].map(host))],
+    citedDomains: [...new Set([...[...citedUrls, ...fetchedUrls].map(host), ...mentionedHosts])],
     answer,
     stopReason: response?.stop_reason ?? null,
     model: response?.model ?? MODEL,
@@ -128,7 +131,7 @@ const lines = [
   '',
   `Firm named in ${results.filter((r) => r.named).length}/${results.length} answers, its site cited in ${results.filter((r) => r.citedFirmSite).length}, found by the searches in ${results.filter((r) => r.foundFirmSite).length}.`,
   '',
-  '| Topic | Question | Named | Site cited or read | Site found | Sources cited or read |',
+  '| Topic | Question | Named | Site cited, named or read | Site found | Sources cited, named or read |',
   '|---|---|---|---|---|---|',
   ...results.map((r) => `| ${r.topic} | ${r.prompt} | ${yes(r.named)} | ${yes(r.citedFirmSite)} | ${yes(r.foundFirmSite)} | ${r.citedDomains.slice(0, 5).join(', ')} |`),
   '',
