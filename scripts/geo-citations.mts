@@ -1,0 +1,124 @@
+/**
+ * GEO tracking: asks an AI assistant (Claude, with web search) the questions a prospective client could ask
+ * (seo/geo-prompts.json) and records, for each one, whether the firm is named in the answer, whether its site is
+ * cited or found, and which sites the answer relies on (directories, competitors...).
+ *
+ * Auth: the Anthropic SDK reads the credentials from the environment. In GitHub Actions, keyless Workload Identity
+ * Federation (ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_IDENTITY_TOKEN_FILE, ...; see
+ * .github/workflows/geo-citations.yml); locally, `ant auth login` or ANTHROPIC_API_KEY.
+ * Cost: one request per question with up to 5 web searches, a few cents each.
+ *
+ * Usage: node scripts/geo-citations.mts [--only <id>] [--json geo-report.json] [--markdown geo-report.md]
+ * Runs with Node's built-in TypeScript support (Node 22.18+).
+ */
+import Anthropic from '@anthropic-ai/sdk';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+interface PromptConfig { id: string; topic: string; prompt: string }
+interface Config { firm: { names: string[]; domain: string }; prompts: PromptConfig[] }
+interface Result {
+  id: string;
+  topic: string;
+  prompt: string;
+  named: boolean;
+  citedFirmSite: boolean;
+  foundFirmSite: boolean;
+  citedDomains: string[];
+  answer: string;
+  stopReason: string | null;
+  model: string;
+}
+
+const MODEL = 'claude-opus-5-5';
+const config = JSON.parse(readFileSync('seo/geo-prompts.json', 'utf8')) as Config;
+const arg = (name: string): string | undefined => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const only = arg('--only');
+
+const client = new Anthropic();
+const fold = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const host = (url: string): string => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};
+
+async function ask(entry: PromptConfig): Promise<Result> {
+  const tools: Anthropic.Beta.BetaToolUnion[] = [{
+    type: 'web_search_20260318',
+    name: 'web_search',
+    max_uses: 5,
+    user_location: { type: 'approximate', city: 'Lyon', region: 'Auvergne-Rhône-Alpes', country: 'FR', timezone: 'Europe/Paris' },
+  }];
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: entry.prompt }];
+  const blocks: Anthropic.Beta.BetaContentBlock[] = [];
+  let response: Anthropic.Beta.BetaMessage | undefined;
+  // A long server-side search turn can pause: send it back unchanged so the server resumes it
+  for (let resume = 0; resume < 5; resume++) {
+    response = await client.beta.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      // If the model declines (safety classifiers), the API retries on a fallback model in the same call
+      fallbacks: 'default',
+      tools,
+      messages,
+    });
+    blocks.push(...response.content);
+    if (response.stop_reason !== 'pause_turn') break;
+    messages.push({ role: 'assistant', content: response.content });
+  }
+
+  const answer = blocks.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('').trim();
+  const citedUrls = blocks.flatMap((b) => (b.type === 'text' ? (b.citations ?? []) : []))
+    .flatMap((c) => ('url' in c && typeof c.url === 'string' ? [c.url] : []));
+  const foundUrls = blocks.flatMap((b) => (b.type === 'web_search_tool_result' && Array.isArray(b.content) ? b.content.map((r) => r.url) : []));
+  const folded = fold(answer);
+  return {
+    id: entry.id,
+    topic: entry.topic,
+    prompt: entry.prompt,
+    named: config.firm.names.some((name) => folded.includes(fold(name))),
+    citedFirmSite: citedUrls.some((url) => host(url).endsWith(config.firm.domain)),
+    foundFirmSite: foundUrls.some((url) => host(url).endsWith(config.firm.domain)),
+    citedDomains: [...new Set(citedUrls.map(host))],
+    answer,
+    stopReason: response?.stop_reason ?? null,
+    model: response?.model ?? MODEL,
+  };
+}
+
+const results: Result[] = [];
+for (const entry of config.prompts.filter((p) => !only || p.id === only)) {
+  try {
+    const result = await ask(entry);
+    results.push(result);
+    console.error(`${entry.id}: named=${result.named} cited=${result.citedFirmSite} found=${result.foundFirmSite}`);
+  } catch (error) {
+    if (error instanceof Anthropic.AuthenticationError) throw error;
+    console.error(`::warning::${entry.id} failed: ${error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : (error as Error).message}`);
+  }
+}
+if (!results.length) throw new Error('No question could be asked');
+
+const yes = (value: boolean): string => (value ? 'yes' : '–');
+const domainCounts = new Map<string, number>();
+for (const r of results) for (const d of r.citedDomains) domainCounts.set(d, (domainCounts.get(d) ?? 0) + 1);
+const lines = [
+  `## AI citations (${MODEL} with web search, ${new Date().toISOString().slice(0, 10)})`,
+  '',
+  `Firm named in ${results.filter((r) => r.named).length}/${results.length} answers, its site cited in ${results.filter((r) => r.citedFirmSite).length}, found by the searches in ${results.filter((r) => r.foundFirmSite).length}.`,
+  '',
+  '| Topic | Question | Named | Site cited | Site found | Sources cited |',
+  '|---|---|---|---|---|---|',
+  ...results.map((r) => `| ${r.topic} | ${r.prompt} | ${yes(r.named)} | ${yes(r.citedFirmSite)} | ${yes(r.foundFirmSite)} | ${r.citedDomains.slice(0, 5).join(', ')} |`),
+  '',
+  'Most cited sources: ' + [...domainCounts].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([d, n]) => `${d} (${n})`).join(', '),
+];
+const markdown = lines.join('\n');
+console.log(markdown);
+const mdOut = arg('--markdown');
+if (mdOut) writeFileSync(mdOut, markdown + '\n');
+const jsonOut = arg('--json');
+if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ date: new Date().toISOString(), model: MODEL, results }, null, 2));

@@ -1,0 +1,69 @@
+name: GEO (AI citations)
+
+on:
+  # 1st of every month at 8:00 Paris time (7:00 UTC in winter)
+  schedule:
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Run a single question (id from seo/geo-prompts.json); empty = all'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  # GitHub OIDC token, exchanged for a short-lived Anthropic token (keyless Workload Identity Federation)
+  id-token: write
+
+jobs:
+  citations:
+    name: Is the firm cited by Claude (with web search)?
+    runs-on: ubuntu-latest
+    env:
+      # Not secrets: they only identify the federation rule set up in the Claude Console.
+      # Only this repository's workflows can use them (the rule checks the GitHub OIDC token).
+      ANTHROPIC_FEDERATION_RULE_ID: fdrl_01TzCQLptACc6egX6ZYipDHn
+      ANTHROPIC_ORGANIZATION_ID: 03b9bfe4-61f2-46ed-9224-6d4f5eca4876
+      ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01YXYkR47HzLQWkEwixYegWJ
+      ANTHROPIC_WORKSPACE_ID: wrkspc_017Pg9T5G922ZcfACJFqUS84
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Get a GitHub OIDC token for api.anthropic.com
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const token = await core.getIDToken('https://api.anthropic.com');
+            const file = path.join(process.env.RUNNER_TEMP, 'anthropic-oidc-token');
+            fs.writeFileSync(file, token, { mode: 0o600 });
+            core.exportVariable('ANTHROPIC_IDENTITY_TOKEN_FILE', file);
+
+      - name: Ask the questions
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          flags=()
+          [ -n "$ONLY" ] && flags+=(--only "$ONLY")
+          npm run geo:citations -- "${flags[@]}" --json geo-report.json --markdown geo-report.md
+          cat geo-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the report
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-citations-${{ github.run_number }}
+          path: |
+            geo-report.json
+            geo-report.md
+          if-no-files-found: ignore
+          retention-days: 400

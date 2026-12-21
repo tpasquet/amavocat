@@ -1,0 +1,19 @@
+{
+  "$comment": "Questions a prospective client could ask an AI assistant. scripts/geo-citations.mts asks each one to Claude with web search and records whether the firm is named or linked. Keep them phrased like a real person, in French; change them rarely so months stay comparable.",
+  "firm": {
+    "names": ["Aurélie Manier", "Aurelie Manier", "Maître Manier", "Me Manier"],
+    "domain": "aureliemanier-avocat.fr"
+  },
+  "prompts": [
+    { "id": "travail-lyon", "topic": "Droit du travail", "prompt": "Quel avocat en droit du travail me conseillez-vous à Lyon ?" },
+    { "id": "licenciement", "topic": "Licenciement", "prompt": "Je viens d'être licencié et je veux contester. Quel avocat contacter à Lyon ?" },
+    { "id": "prudhommes-lyon3", "topic": "Licenciement", "prompt": "Quels avocats recommandés pour aller aux prud'hommes à Lyon (3e arrondissement) ?" },
+    { "id": "harcelement", "topic": "Harcèlement et inaptitude", "prompt": "Quel avocat à Lyon peut m'aider face à un harcèlement moral au travail ?" },
+    { "id": "inaptitude", "topic": "Harcèlement et inaptitude", "prompt": "J'ai été licencié pour inaptitude, vers quel avocat me tourner à Lyon ?" },
+    { "id": "faute-inexcusable", "topic": "Accident du travail", "prompt": "Après un accident du travail, quel avocat à Lyon pour faire reconnaître la faute inexcusable de mon employeur ?" },
+    { "id": "cpam-mdph", "topic": "Sécurité sociale", "prompt": "J'ai un litige avec la CPAM sur mon taux d'incapacité. Quel avocat à Lyon peut m'accompagner ?" },
+    { "id": "dommage-corporel", "topic": "Dommage corporel", "prompt": "Quel avocat en dommage corporel à Lyon me recommandez-vous ?" },
+    { "id": "accident-route", "topic": "Accident de la route", "prompt": "Victime d'un accident de la route près de Lyon, quel avocat choisir pour être bien indemnisé ?" },
+    { "id": "marque", "topic": "Marque", "prompt": "Que sais-tu de Maître Aurélie Manier, avocate à Lyon ?" }
+  ]
+}

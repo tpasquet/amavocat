@@ -57,6 +57,14 @@ IndexNow: on every deploy, `scripts/indexnow.mts` tells Bing, Yandex, Seznam and
 sitemap pages changed (fingerprint of title, description, canonical and main text, compared with the live
 `/indexnow.json`). The public key is the file `src/<key>.txt`, served at the site root. No account needed.
 
+GEO (AI citations): `npm run geo:citations -- --markdown geo-report.md` asks Claude (Opus 5.5 with web search) the
+questions of `seo/geo-prompts.json`, the way a prospective client would, and reports for each one whether the firm is
+named, whether its site is cited or found, and which sites the answer relies on. One request per question, a few cents
+each. `--only <id>` runs one question. Locally it needs `ant auth login` or `ANTHROPIC_API_KEY`; in CI,
+`.github/workflows/geo-citations.yml` runs it on the 1st of each month with keyless Workload Identity Federation
+(GitHub OIDC token exchanged for a short-lived Anthropic token; the federation rule lives in the Claude Console, no
+secret to store). Compare the monthly reports (kept 400 days as run artifacts) to see the trend.
+
 In CI, `.github/workflows/seo.yml` runs the first two on every pull request (reports are attached to the run),
 `.github/workflows/seo-live.yml` runs the live check every Monday morning and on demand, and
 `.github/workflows/seo-search-data.yml` publishes the keyword report with Google and Bing data every Monday (each source
