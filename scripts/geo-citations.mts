@@ -55,7 +55,7 @@ async function ask(entry: PromptConfig): Promise<Result> {
   const blocks: Anthropic.Beta.BetaContentBlock[] = [];
   let response: Anthropic.Beta.BetaMessage | undefined;
   // A long server-side search turn can pause: send it back unchanged so the server resumes it
-  for (let resume = 0; resume < 5; resume++) {
+  for (let resume = 0; resume < 10; resume++) {
     response = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 16000,
@@ -95,8 +95,13 @@ if (!selected.length) throw new Error(`Unknown question id "${only}". Valid ids:
 for (const entry of selected) {
   try {
     const result = await ask(entry);
+    console.error(`${entry.id}: stop=${result.stopReason} model=${result.model} answer=${result.answer.length} chars named=${result.named} cited=${result.citedFirmSite} found=${result.foundFirmSite}`);
+    // An empty answer (paused search, refusal, token limit) says nothing about the firm: report it, don't count it
+    if (!result.answer) {
+      console.error(`::warning::${entry.id}: no answer text (stop reason ${result.stopReason})`);
+      continue;
+    }
     results.push(result);
-    console.error(`${entry.id}: named=${result.named} cited=${result.citedFirmSite} found=${result.foundFirmSite}`);
   } catch (error) {
     // Bad credentials or a federation rule that rejects the token: no point asking the other questions
     if (error instanceof Anthropic.AuthenticationError || /Token exchange failed|authentication method/.test(String(error))) throw error;
@@ -118,6 +123,8 @@ const lines = [
   ...results.map((r) => `| ${r.topic} | ${r.prompt} | ${yes(r.named)} | ${yes(r.citedFirmSite)} | ${yes(r.foundFirmSite)} | ${r.citedDomains.slice(0, 5).join(', ')} |`),
   '',
   'Most cited sources: ' + [...domainCounts].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([d, n]) => `${d} (${n})`).join(', '),
+  '',
+  ...results.flatMap((r) => ['<details>', `<summary>${r.topic}: answer</summary>`, '', r.answer, '', '</details>', '']),
 ];
 const markdown = lines.join('\n');
 console.log(markdown);
