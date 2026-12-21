@@ -45,11 +45,12 @@ jobs:
         run: npm run seo:gsc -- --out gsc.json
 
       - name: Bing Webmaster Tools, last 90 days
-        if: env.BING_WEBMASTER_API_KEY != ''
+        # Runs even when the Google step failed; the job still ends red
+        if: (success() || failure()) && env.BING_WEBMASTER_API_KEY != ''
         run: npm run seo:bing -- --out bing.json
 
       - name: Keyword report with real impressions, clicks and positions
-        if: env.CONFIGURED == 'true'
+        if: (success() || failure()) && env.CONFIGURED == 'true'
         run: |
           flags=()
           [ -f gsc.json ] && flags+=(--gsc gsc.json)
@@ -58,7 +59,7 @@ jobs:
           cat keywords-search-data-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the reports
-        if: env.CONFIGURED == 'true'
+        if: (success() || failure()) && env.CONFIGURED == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: search-data-reports
