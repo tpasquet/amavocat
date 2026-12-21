@@ -3,5 +3,8 @@
     <app-breadcrumb></app-breadcrumb>
     <ng-content></ng-content>
 </div>
-<app-footer></app-footer>
+<!-- Hydrated when it scrolls into view (see home.component.html) -->
+@defer (on immediate; hydrate on viewport) {
+    <app-footer></app-footer>
+}
 <app-mobile-action-bar></app-mobile-action-bar>

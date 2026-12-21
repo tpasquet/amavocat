@@ -13,18 +13,23 @@
                 </div>
             </section>
 
-            <section class="bloc">
-                <h2 class="bloc-title"><span class="highlight">{{ 'domains.expertiseTitle' | translate }}</span></h2>
-                <app-expertise-grid itemsKey="domains.expertiseItems"></app-expertise-grid>
-            </section>
+            <!-- Static cards, often in view at load: hydrated only if touched (see home.component.html) -->
+            @defer (on immediate; hydrate on interaction) {
+                <section class="bloc">
+                    <h2 class="bloc-title"><span class="highlight">{{ 'domains.expertiseTitle' | translate }}</span></h2>
+                    <app-expertise-grid itemsKey="domains.expertiseItems"></app-expertise-grid>
+                </section>
+            }
 
-            <section class="bloc">
-                <h2 class="bloc-title"><span class="highlight">{{ 'domains.supportTitle' | translate }}</span></h2>
-                <p [innerHTML]="'domains.supportParagraph1' | translate"></p>
-                <p [innerHTML]="'domains.supportParagraph2' | translate"></p>
-            </section>
+            @defer (on immediate; hydrate on viewport) {
+                <section class="bloc">
+                    <h2 class="bloc-title"><span class="highlight">{{ 'domains.supportTitle' | translate }}</span></h2>
+                    <p [innerHTML]="'domains.supportParagraph1' | translate"></p>
+                    <p [innerHTML]="'domains.supportParagraph2' | translate"></p>
+                </section>
 
-            <app-contact-cta></app-contact-cta>
+                <app-contact-cta></app-contact-cta>
+            }
         </div>
     </main>
 </div>

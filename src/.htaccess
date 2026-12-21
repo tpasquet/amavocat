@@ -28,6 +28,10 @@ RewriteRule ^((?:fr|en)(?:/.*)?)$ _pages/$1/index.html [L]
 # / -> the prerendered root page (it picks the visitor's language)
 RewriteRule ^$ index.html [L]
 
+# Modern image formats of the portraits (older Apache versions do not know AVIF)
+AddType image/avif .avif
+AddType image/webp .webp
+
 # robots.txt, llms.txt and sitemap.xml are UTF-8 (accents in llms.txt)
 AddCharset utf-8 .txt .xml
 
