@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -41,6 +41,7 @@ export class MessageFormComponent implements OnInit {
     private languageService: LanguageService,
     private destroyRef: DestroyRef,
     private host: ElementRef<HTMLElement>,
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.form = this.formBuilder.nonNullable.group({
       firstName: ['', [Validators.required, Validators.maxLength(CONTACT_LIMITS.name), notBlank]],
@@ -103,6 +104,8 @@ export class MessageFormComponent implements OnInit {
       setTimeout(() => this.errorMessage?.nativeElement.focus());
     } finally {
       this.isSubmitting = false;
+      // Zoneless app: the answer of the request does not trigger change detection by itself
+      this.changeDetector.markForCheck();
     }
   }
 

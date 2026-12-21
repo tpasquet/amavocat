@@ -4,7 +4,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { Constants } from '../global/constant';
 import { LanguageGuard } from '../guards/language.guard';
 import { SelectLanguageGuard } from '../guards/select-language.guard';
-import { ContactComponent } from '../pages/contact/contact.component';
 import { DomainsComponent } from '../pages/domains/domains.component';
 import { HomeComponent } from '../pages/home/home.component';
 import { LegalComponent } from '../pages/legal/legal.component';
@@ -31,8 +30,9 @@ const routes: Routes = [
         component: DomainsComponent,
       },
       {
+        // Lazy: only page with a form (ContactModule)
         path: 'contact',
-        component: ContactComponent
+        loadChildren: () => import('../pages/contact/contact.module').then(m => m.ContactModule)
       },
       {
         path: 'mentions-legales',

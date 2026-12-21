@@ -25,9 +25,7 @@
               "discoverRoutes": false,
               "routesFile": "generated/prerender-routes.txt"
             },
-            "polyfills": [
-              "zone.js"
-            ],
+            "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [

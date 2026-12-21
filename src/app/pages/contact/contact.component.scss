@@ -121,3 +121,14 @@
     display: block;
     scroll-margin-top: 110px;
 }
+
+// The <picture> wrapper must not take part in the layout: the <img> stays the flex item
+.contact-picture {
+    display: contents;
+
+    // <source> has no display: none in the browser stylesheet: without this it would become an empty
+    // flex/grid item and add a gap
+    source {
+        display: none;
+    }
+}

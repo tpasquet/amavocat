@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { BurgerMenuComponent } from '../components/burger-menu/burger-menu.component';
 import { LayoutComponent } from '../components/layout/layout.component';
@@ -31,7 +30,6 @@ import { MobileActionBarComponent } from '../components/mobile-action-bar/mobile
     CommonModule,
     // RouterModule, not RoutingModule: lazy modules import LayoutModule and must not re-register the routes
     RouterModule,
-    FormsModule,
     TranslateModule
   ],
   exports: [

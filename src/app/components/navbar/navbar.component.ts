@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostBinding, HostListener, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostBinding, HostListener, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language.service';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -36,7 +36,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private responsive: BreakpointObserver,
     private router: Router,
     private elementRef: ElementRef<HTMLElement>,
-    private pageFocus: PageFocusService
+    private pageFocus: PageFocusService,
+    private changeDetector: ChangeDetectorRef
   ) {
     this.language = this.languageService.getCurrentLang();
 
@@ -55,6 +56,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
           this.isMobile = false;
           this.menuOpened = false;
         }
+        // Zoneless app: a media query change does not trigger change detection by itself
+        this.changeDetector.markForCheck();
       });
   }
 

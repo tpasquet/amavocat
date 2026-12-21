@@ -11,53 +11,67 @@
                         <a class="cta-button cta-button--outline" [routerLink]="['/', language, 'domaines']"><span>{{ 'home.cta.domains' | translate }}</span></a>
                     </div>
                 </div>
-                <img class="profile-image"
-                    src="../../../assets/img/profile-picture-home.jpg"
-                    srcset="../../../assets/img/profile-picture-home-350w.jpg 350w,
-                            ../../../assets/img/profile-picture-home-525w.jpg 525w,
-                            ../../../assets/img/profile-picture-home.jpg 700w"
-                    sizes="(max-width: 767px) 250px, 280px"
-                    width="700" height="1050"
-                    fetchpriority="high"
-                    [alt]="'home.portraitAlt' | translate">
+                <!-- AVIF/WebP first: the portrait is the LCP element on mobile -->
+                <picture class="profile-picture">
+                    <source type="image/avif" sizes="(max-width: 767px) 250px, 280px"
+                        srcset="../../../assets/img/profile-picture-home-350w.avif 350w, ../../../assets/img/profile-picture-home-525w.avif 525w, ../../../assets/img/profile-picture-home.avif 700w">
+                    <source type="image/webp" sizes="(max-width: 767px) 250px, 280px"
+                        srcset="../../../assets/img/profile-picture-home-350w.webp 350w, ../../../assets/img/profile-picture-home-525w.webp 525w, ../../../assets/img/profile-picture-home.webp 700w">
+                    <img class="profile-image"
+                        src="../../../assets/img/profile-picture-home.jpg"
+                        srcset="../../../assets/img/profile-picture-home-350w.jpg 350w,
+                                ../../../assets/img/profile-picture-home-525w.jpg 525w,
+                                ../../../assets/img/profile-picture-home.jpg 700w"
+                        sizes="(max-width: 767px) 250px, 280px"
+                        width="700" height="1050"
+                        fetchpriority="high"
+                        [alt]="'home.portraitAlt' | translate">
+                </picture>
             </section>
 
-            <section class="bloc">
-                <h2 class="bloc-title"><span class="highlight">{{ 'home.expertise.title' | translate }}</span></h2>
-                <p [innerHTML]="'home.expertise.description' | translate"></p>
-                <app-expertise-grid itemsKey="home.expertise.items"></app-expertise-grid>
-            </section>
+            <!-- Prerendered as usual, but hydrated later so the first paint is not held back by the whole page:
+                 the static cards only if touched, the rest when it scrolls into view (on immediate: rendered at
+                 once when the page is built in the browser instead of hydrated) -->
+            @defer (on immediate; hydrate on interaction) {
+                <section class="bloc">
+                    <h2 class="bloc-title"><span class="highlight">{{ 'home.expertise.title' | translate }}</span></h2>
+                    <p [innerHTML]="'home.expertise.description' | translate"></p>
+                    <app-expertise-grid itemsKey="home.expertise.items"></app-expertise-grid>
+                </section>
+            }
 
-            <section class="bloc">
-                <h2 class="bloc-title"><span class="highlight">{{ 'home.support.title' | translate }}</span></h2>
-                <p [innerHTML]="'home.support.paragraph1' | translate"></p>
-                <p [innerHTML]="'home.support.paragraph2' | translate"></p>
-                <p [innerHTML]="'home.support.paragraph3' | translate"></p>
-            </section>
+            @defer (on immediate; hydrate on viewport) {
+                <section class="bloc">
+                    <h2 class="bloc-title"><span class="highlight">{{ 'home.support.title' | translate }}</span></h2>
+                    <p [innerHTML]="'home.support.paragraph1' | translate"></p>
+                    <p [innerHTML]="'home.support.paragraph2' | translate"></p>
+                    <p [innerHTML]="'home.support.paragraph3' | translate"></p>
+                </section>
 
-            <section class="bloc">
-                <h2 class="bloc-title"><span class="highlight">{{ 'home.consultations.title' | translate }}</span></h2>
-                <p [innerHTML]="'home.consultations.description' | translate"></p>
-                <ul class="consultation-tiles">
-                    <li><i class="ph ph-map-pin" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.office' | translate"></span></li>
-                    <li><i class="ph ph-video-camera" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.video' | translate"></span></li>
-                    <li><i class="ph ph-phone" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.phone' | translate"></span></li>
-                </ul>
-            </section>
+                <section class="bloc">
+                    <h2 class="bloc-title"><span class="highlight">{{ 'home.consultations.title' | translate }}</span></h2>
+                    <p [innerHTML]="'home.consultations.description' | translate"></p>
+                    <ul class="consultation-tiles">
+                        <li><i class="ph ph-map-pin" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.office' | translate"></span></li>
+                        <li><i class="ph ph-video-camera" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.video' | translate"></span></li>
+                        <li><i class="ph ph-phone" aria-hidden="true"></i><span [innerHTML]="'home.consultations.items.phone' | translate"></span></li>
+                    </ul>
+                </section>
 
-            <section class="bloc">
-                <h2 class="bloc-title"><span class="highlight">{{ 'home.values.title' | translate }}</span></h2>
-                <ul class="values-grid">
-                    <li><i class="ph ph-chat-text" aria-hidden="true"></i><span [innerHTML]="'home.values.items.simple' | translate"></span></li>
-                    <li><i class="ph ph-handshake" aria-hidden="true"></i><span [innerHTML]="'home.values.items.amicable' | translate"></span></li>
-                    <li><i class="ph ph-lock-simple" aria-hidden="true"></i><span [innerHTML]="'home.values.items.secret' | translate"></span></li>
-                    <li><i class="ph ph-seal-check" aria-hidden="true"></i><span [innerHTML]="'home.values.items.trust' | translate"></span></li>
-                    <li><i class="ph ph-coins" aria-hidden="true"></i><span [innerHTML]="'home.values.items.fees' | translate"></span></li>
-                    <li><i class="ph ph-signpost" aria-hidden="true"></i><span [innerHTML]="'home.values.items.transparent' | translate"></span></li>
-                </ul>
-            </section>
+                <section class="bloc">
+                    <h2 class="bloc-title"><span class="highlight">{{ 'home.values.title' | translate }}</span></h2>
+                    <ul class="values-grid">
+                        <li><i class="ph ph-chat-text" aria-hidden="true"></i><span [innerHTML]="'home.values.items.simple' | translate"></span></li>
+                        <li><i class="ph ph-handshake" aria-hidden="true"></i><span [innerHTML]="'home.values.items.amicable' | translate"></span></li>
+                        <li><i class="ph ph-lock-simple" aria-hidden="true"></i><span [innerHTML]="'home.values.items.secret' | translate"></span></li>
+                        <li><i class="ph ph-seal-check" aria-hidden="true"></i><span [innerHTML]="'home.values.items.trust' | translate"></span></li>
+                        <li><i class="ph ph-coins" aria-hidden="true"></i><span [innerHTML]="'home.values.items.fees' | translate"></span></li>
+                        <li><i class="ph ph-signpost" aria-hidden="true"></i><span [innerHTML]="'home.values.items.transparent' | translate"></span></li>
+                    </ul>
+                </section>
 
-            <app-contact-cta></app-contact-cta>
+                <app-contact-cta></app-contact-cta>
+            }
         </div>
 
     </main>
