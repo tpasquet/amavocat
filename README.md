@@ -57,6 +57,15 @@ IndexNow: on every deploy, `scripts/indexnow.mts` tells Bing, Yandex, Seznam and
 sitemap pages changed (fingerprint of title, description, canonical and main text, compared with the live
 `/indexnow.json`). The public key is the file `src/<key>.txt`, served at the site root. No account needed.
 
+Site activity: every Monday at 8:00 (Paris), the "Site activity (weekly)" workflow runs `npm run activity:report` and
+posts the report as a comment on the open issue "Weekly site activity report" (created at the first run), so it arrives
+in GitHub notifications. For the week that just ended (Monday to Sunday) against the week before and over 8 weeks:
+visitors, visits, page views, time per visit, contact forms sent, visits from AI assistants (ChatGPT, Perplexity,
+Claude...), top pages and referrers (Umami), then Google and Bing impressions, clicks, positions and queries.
+Umami needs an API key from Umami Cloud > Settings > API keys, stored as the repository secret `UMAMI_API_KEY`; Google and
+Bing reuse the secrets above. A source without its secret is listed as missing in the report. The site sends the custom
+Umami event `contact-form-sent` (with the page language only) when a contact message is sent.
+
 GEO (AI citations): `npm run geo:citations -- --markdown geo-report.md` asks Claude (Opus 5.5 with web search) the
 questions of `seo/geo-prompts.json`, the way a prospective client would, and reports for each one whether the firm is
 named, whether its site is cited or found, and which sites the answer relies on. One request per question, a few cents

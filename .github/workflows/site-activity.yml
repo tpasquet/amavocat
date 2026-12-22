@@ -1,0 +1,73 @@
+name: Site activity (weekly)
+
+on:
+  # Every Monday at 8:00 Paris time (7:00 UTC in winter), for the Monday-to-Sunday week that just ended
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # The report is posted as a comment on the "Weekly site activity report" issue, so it shows up in GitHub notifications
+  issues: write
+
+concurrency:
+  group: site-activity
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Audience week by week (Umami, Google, Bing)
+    runs-on: ubuntu-latest
+    env:
+      # Repository secrets; each source is skipped (and named in the report) while its secret is missing.
+      # Umami Cloud > Settings > API keys
+      UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The script only uses Node built-ins: no npm ci needed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the report
+        run: |
+          npm run activity:report -- --markdown site-activity.md --json site-activity.json
+          cat site-activity.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post it on the report issue
+        if: (success() || failure()) && hashFiles('site-activity.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const body = fs.readFileSync('site-activity.md', 'utf8')
+              + `\n\n[Workflow run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`;
+            const title = 'Weekly site activity report';
+            const open = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', per_page: 100 });
+            let number = open.find((issue) => !issue.pull_request && issue.title === title)?.number;
+            if (!number) {
+              const { data: issue } = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body: 'Every Monday, the "Site activity (weekly)" workflow posts here how the site audience evolves: '
+                  + 'visitors, pages, sources and contact forms (Umami), Google and Bing search results. '
+                  + 'Close this issue to start a new one at the next run.',
+              });
+              number = issue.number;
+            }
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body });
+            core.notice(`Report posted on issue #${number}`);
+
+      - name: Keep the data
+        if: (success() || failure()) && hashFiles('site-activity.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-activity
+          path: |
+            site-activity.md
+            site-activity.json
+          retention-days: 400

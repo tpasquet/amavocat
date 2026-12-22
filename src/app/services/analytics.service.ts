@@ -1,40 +1,31 @@
 import { Injectable } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 
 declare global {
   interface Window {
     umami?: {
-      track: (event: string, data?: any) => void;
+      track: (event: string, data?: Record<string, string | number | boolean>) => void;
     };
   }
 }
 
+/**
+ * Loads Umami (cookieless, no consent needed: see the legal notice).
+ *
+ * Page views are tracked by Umami itself (auto-track): the landing page with its referrer, then every router
+ * navigation, which Umami picks up from history.pushState. Calling umami.track('pageview', ...) instead would
+ * record a custom event named "pageview", not a page view, and the landing page would never be counted.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class AnalyticsService {
   private scriptLoaded = false;
 
-  // Umami n'utilise pas de cookie : pas de consentement requis (cf. mentions légales)
-  constructor(private router: Router) {
-    this.initialize();
-  }
-
-  private initialize(): void {
-    if (!environment.umami.enabled) {
-      return;
+  constructor() {
+    if (environment.umami.enabled) {
+      this.loadUmamiScript();
     }
-
-    this.loadUmamiScript();
-
-    // Track page views automatiquement
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: any) => {
-        this.trackPageView(event.urlAfterRedirects);
-      });
   }
 
   private loadUmamiScript(): void {
@@ -47,7 +38,6 @@ export class AnalyticsService {
     script.defer = true;
     script.src = environment.umami.src;
     script.setAttribute('data-website-id', environment.umami.websiteId);
-    script.setAttribute('data-auto-track', 'false'); // Désactiver auto-track pour contrôler manuellement
     script.setAttribute('data-do-not-track', 'true'); // Respecter Do Not Track
     script.setAttribute('data-domains', new URL(environment.hostname).hostname);
 
@@ -55,24 +45,12 @@ export class AnalyticsService {
     this.scriptLoaded = true;
   }
 
-  // Track une page vue
-  trackPageView(url: string): void {
+  /** Custom event (e.g. a sent contact form), shown under Events in Umami. Never pass personal data. */
+  trackEvent(eventName: string, data?: Record<string, string | number | boolean>): void {
     if (!environment.umami.enabled || !this.scriptLoaded) {
       return;
     }
 
-    if (window.umami) {
-      window.umami.track('pageview', { url });
-    }
-  }
-
-  trackEvent(eventName: string, data?: any): void {
-    if (!environment.umami.enabled || !this.scriptLoaded) {
-      return;
-    }
-
-    if (window.umami) {
-      window.umami.track(eventName, data);
-    }
+    window.umami?.track(eventName, data);
   }
 }
