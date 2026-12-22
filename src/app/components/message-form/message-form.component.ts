@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SupportedLanguages } from '../../global/enum';
 import { LanguageService } from '../../services/language.service';
+import { AnalyticsService } from '../../services/analytics.service';
 
 export type SubmitError = 'rateLimited' | 'invalid' | 'unavailable';
 
@@ -42,6 +43,7 @@ export class MessageFormComponent implements OnInit {
     private destroyRef: DestroyRef,
     private host: ElementRef<HTMLElement>,
     private changeDetector: ChangeDetectorRef,
+    private analytics: AnalyticsService,
   ) {
     this.form = this.formBuilder.nonNullable.group({
       firstName: ['', [Validators.required, Validators.maxLength(CONTACT_LIMITS.name), notBlank]],
@@ -96,6 +98,8 @@ export class MessageFormComponent implements OnInit {
         elapsedMs: Date.now() - this.displayedAt,
       }));
       this.sent = true;
+      // Counted in the weekly site activity report; no form content is sent
+      this.analytics.trackEvent('contact-form-sent', { locale: this.language });
       this.form.reset();
       this.submitted = false;
       setTimeout(() => this.successMessage?.nativeElement.focus());

@@ -34,7 +34,8 @@
     "seo:keywords": "node scripts/seo-keywords.mts",
     "seo:gsc": "node scripts/seo-gsc.mts",
     "seo:bing": "node scripts/seo-bing.mts",
-    "geo:citations": "node scripts/geo-citations.mts"
+    "geo:citations": "node scripts/geo-citations.mts",
+    "activity:report": "node scripts/site-activity.mts"
   },
   "private": true,
   "dependencies": {
