@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Component, DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
