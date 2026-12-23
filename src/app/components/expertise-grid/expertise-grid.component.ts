@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 interface ExpertiseItem {
   /** Translation key suffix of the item, appended to `itemsKey` */
@@ -21,7 +21,8 @@ interface ExpertiseGroup {
   selector: 'app-expertise-grid',
   templateUrl: './expertise-grid.component.html',
   styleUrls: ['./expertise-grid.component.scss'],
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ExpertiseGridComponent {
   /** Translation key of the object holding the item texts, e.g. `home.expertise.items` */
@@ -34,8 +35,8 @@ export class ExpertiseGridComponent {
         { key: 'litigation', icon: 'ph-briefcase' },
         { key: 'safety', icon: 'ph-shield-check' },
         { key: 'harassment', icon: 'ph-user-minus' },
-        { key: 'inaptitude', icon: 'ph-clipboard-text' }
-      ]
+        { key: 'inaptitude', icon: 'ph-clipboard-text' },
+      ],
     },
     {
       key: 'socialSecurity',
@@ -43,14 +44,12 @@ export class ExpertiseGridComponent {
         { key: 'accidents', icon: 'ph-bandaids' },
         { key: 'diseases', icon: 'ph-stethoscope' },
         { key: 'disability', icon: 'ph-percent' },
-        { key: 'organisms', icon: 'ph-bank' }
-      ]
+        { key: 'organisms', icon: 'ph-bank' },
+      ],
     },
     {
       key: 'personalInjury',
-      items: [
-        { key: 'trafficAccidents', icon: 'ph-car-profile' }
-      ]
-    }
+      items: [{ key: 'trafficAccidents', icon: 'ph-car-profile' }],
+    },
   ];
 }

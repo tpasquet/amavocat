@@ -1,4 +1,14 @@
-import { Component, DestroyRef, ElementRef, EventEmitter, HostListener, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SupportedLanguages } from 'src/app/global/enum';
 import { LanguageService } from 'src/app/services/language.service';
@@ -6,10 +16,11 @@ import { LanguageService } from 'src/app/services/language.service';
 let nextId = 0;
 
 @Component({
-    selector: 'app-language-selector',
-    templateUrl: './language-selector.component.html',
-    styleUrls: ['./language-selector.component.scss'],
-    standalone: false
+  selector: 'app-language-selector',
+  templateUrl: './language-selector.component.html',
+  styleUrls: ['./language-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LanguageSelectorComponent implements OnInit {
   language: SupportedLanguages;
@@ -22,7 +33,7 @@ export class LanguageSelectorComponent implements OnInit {
   constructor(
     private languageService: LanguageService,
     private destroyRef: DestroyRef,
-    private elementRef: ElementRef<HTMLElement>
+    private elementRef: ElementRef<HTMLElement>,
   ) {
     this.language = this.languageService.getCurrentLang();
   }
@@ -30,7 +41,7 @@ export class LanguageSelectorComponent implements OnInit {
   ngOnInit() {
     this.languageService.currentLang$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(lang => this.language = lang);
+      .subscribe((lang) => (this.language = lang));
   }
 
   toggleDropdown() {
@@ -43,7 +54,10 @@ export class LanguageSelectorComponent implements OnInit {
 
   @HostListener('document:click', ['$event.target'])
   onDocumentClick(target: EventTarget | null) {
-    if (this.isOpen && !this.elementRef.nativeElement.contains(target as Node | null)) {
+    if (
+      this.isOpen &&
+      !this.elementRef.nativeElement.contains(target as Node | null)
+    ) {
       this.closeDropdown();
     }
   }
@@ -53,7 +67,9 @@ export class LanguageSelectorComponent implements OnInit {
     if (!this.isOpen) {
       return;
     }
-    const focusWasInside = this.elementRef.nativeElement.contains(document.activeElement);
+    const focusWasInside = this.elementRef.nativeElement.contains(
+      document.activeElement,
+    );
     this.closeDropdown();
     // The focused option disappears with the list: give focus back to the button
     if (focusWasInside) {

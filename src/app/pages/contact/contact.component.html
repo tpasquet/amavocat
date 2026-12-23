@@ -1,51 +1,82 @@
 <div class="page-container">
-    <main class="contact-main" id="main-content">
-        <section class="contact-header">
-            <picture class="contact-picture">
-                <source type="image/avif" srcset="../../../assets/img/profile-picture-contact-240w.avif 1x, ../../../assets/img/profile-picture-contact-480w.avif 2x">
-                <source type="image/webp" srcset="../../../assets/img/profile-picture-contact-240w.webp 1x, ../../../assets/img/profile-picture-contact-480w.webp 2x">
-                <img class="contact-portrait"
-                     src="../../../assets/img/profile-picture-contact-240w.jpg"
-                     srcset="../../../assets/img/profile-picture-contact-240w.jpg 1x, ../../../assets/img/profile-picture-contact-480w.jpg 2x"
-                     width="150" height="150"
-                     [alt]="'home.portraitAlt' | translate">
-            </picture>
-            <div class="contact-header-text">
-                <h1 class="contact-title page-title"><span class="highlight">{{ 'contact.title' | translate }}</span></h1>
-                <p class="contact-subtitle">{{ 'contact.subtitle' | translate }}</p>
-            </div>
-        </section>
+  <main class="contact-main" id="main-content">
+    <section class="contact-header">
+      <picture class="contact-picture">
+        <source
+          type="image/avif"
+          srcset="
+            ../../../assets/img/profile-picture-contact-240w.avif 1x,
+            ../../../assets/img/profile-picture-contact-480w.avif 2x
+          "
+        />
+        <source
+          type="image/webp"
+          srcset="
+            ../../../assets/img/profile-picture-contact-240w.webp 1x,
+            ../../../assets/img/profile-picture-contact-480w.webp 2x
+          "
+        />
+        <img
+          class="contact-portrait"
+          src="../../../assets/img/profile-picture-contact-240w.jpg"
+          srcset="
+            ../../../assets/img/profile-picture-contact-240w.jpg 1x,
+            ../../../assets/img/profile-picture-contact-480w.jpg 2x
+          "
+          width="150"
+          height="150"
+          [alt]="'home.portraitAlt' | translate"
+        />
+      </picture>
+      <div class="contact-header-text">
+        <h1 class="contact-title page-title">
+          <span class="highlight">{{ "contact.title" | translate }}</span>
+        </h1>
+        <p class="contact-subtitle">{{ "contact.subtitle" | translate }}</p>
+      </div>
+    </section>
 
-        <div class="contact-layout" [class.contact-layout--with-form]="contactForm">
-            <!-- Form first: it is the main action of the page (and comes first on mobile) -->
-            <div *ngIf="contactForm" class="contact-form-section" id="message">
-                <app-message-form></app-message-form>
-            </div>
-
-            <!-- Contact details + map, in a column beside the form on desktop -->
-            <!-- Below the form on mobile: hydrated when it scrolls into view (see home.component.html) -->
-            @defer (on immediate; hydrate on viewport) {
-                <aside class="contact-aside">
-                    <app-contact-summary></app-contact-summary>
-
-                    <div class="map-container">
-                        <iframe
-                            [title]="'contact.mapTitle' | translate"
-                            loading="lazy"
-                            width="100%"
-                            height="220"
-                            frameborder="0"
-                            scrolling="no"
-                            marginheight="0"
-                            marginwidth="0"
-                            src="https://www.openstreetmap.org/export/embed.html?bbox=4.847%2C45.758%2C4.853%2C45.762&layer=mapnik&marker=45.7603%2C4.8501">
-                        </iframe>
-                        <small class="d-block mt-2">
-                            <a href="https://www.openstreetmap.org/?mlat=45.7603&mlon=4.8501#map=17/45.7603/4.8501" target="_blank" rel="noopener noreferrer">{{ 'contact.openStreetMap' | translate }} <span class="sr-only">{{ 'a11y.newWindow' | translate }}</span></a>
-                        </small>
-                    </div>
-                </aside>
-            }
+    <div class="contact-layout" [class.contact-layout--with-form]="contactForm">
+      <!-- Form first: it is the main action of the page (and comes first on mobile) -->
+      @if (contactForm) {
+        <div class="contact-form-section" id="message">
+          <app-message-form></app-message-form>
         </div>
-    </main>
+      }
+
+      <!-- Contact details + map, in a column beside the form on desktop -->
+      <!-- Below the form on mobile: hydrated when it scrolls into view (see home.component.html) -->
+      @defer (on immediate; hydrate on viewport) {
+        <aside class="contact-aside">
+          <app-contact-summary></app-contact-summary>
+
+          <div class="map-container">
+            <iframe
+              [title]="'contact.mapTitle' | translate"
+              loading="lazy"
+              width="100%"
+              height="220"
+              frameborder="0"
+              scrolling="no"
+              marginheight="0"
+              marginwidth="0"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=4.847%2C45.758%2C4.853%2C45.762&layer=mapnik&marker=45.7603%2C4.8501"
+            >
+            </iframe>
+            <small class="d-block mt-2">
+              <a
+                href="https://www.openstreetmap.org/?mlat=45.7603&mlon=4.8501#map=17/45.7603/4.8501"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ "contact.openStreetMap" | translate }}
+                <span class="sr-only">{{
+                  "a11y.newWindow" | translate
+                }}</span></a
+              >
+            </small>
+          </div>
+        </aside>
+      }
+    </div>
+  </main>
 </div>

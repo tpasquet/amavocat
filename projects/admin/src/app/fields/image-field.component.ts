@@ -1,4 +1,11 @@
-import { Component, forwardRef, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  forwardRef,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { ImageValue } from '../core/models';
@@ -10,13 +17,28 @@ import { ImageValue } from '../core/models';
       <div class="preview">
         <img [src]="image.url" [alt]="image.alt" />
         <div class="side">
-          <label [for]="inputId() + '-alt'">Description de l'image (accessibilité)</label>
-          <input type="text" [id]="inputId() + '-alt'" [value]="image.alt" (input)="setAlt($any($event.target).value)" />
-          <button type="button" class="btn btn-danger btn-small" (click)="clear()">Retirer l'image</button>
+          <label [for]="inputId() + '-alt'"
+            >Description de l'image (accessibilité)</label
+          >
+          <input
+            type="text"
+            [id]="inputId() + '-alt'"
+            [value]="image.alt"
+            (input)="setAlt($any($event.target).value)"
+          />
+          <button
+            type="button"
+            class="btn btn-danger btn-small"
+            (click)="clear()"
+          >
+            Retirer l'image
+          </button>
         </div>
       </div>
     } @else {
-      <label class="btn btn-secondary" [for]="inputId()">{{ uploading() ? 'Envoi…' : 'Choisir une image' }}</label>
+      <label class="btn btn-secondary" [for]="inputId()">{{
+        uploading() ? 'Envoi…' : 'Choisir une image'
+      }}</label>
     }
     <input
       type="file"
@@ -30,13 +52,42 @@ import { ImageValue } from '../core/models';
     }
   `,
   styles: `
-    .preview { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
-    img { width: 240px; max-width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
-    .side { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-    label.btn { align-self: flex-start; }
-    .error { color: var(--danger); font-size: 14px; }
+    .preview {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    img {
+      width: 240px;
+      max-width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .side {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    label.btn {
+      align-self: flex-start;
+    }
+    .error {
+      color: var(--danger);
+      font-size: 14px;
+    }
   `,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ImageFieldComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => ImageFieldComponent),
+      multi: true,
+    },
+  ],
 })
 export class ImageFieldComponent implements ControlValueAccessor {
   private readonly api = inject(ApiService);
@@ -62,7 +113,9 @@ export class ImageFieldComponent implements ControlValueAccessor {
       },
       error: () => {
         this.uploading.set(false);
-        this.error.set("L'image n'a pas pu être envoyée (JPEG, PNG, WebP ou GIF, 8 Mo maximum).");
+        this.error.set(
+          "L'image n'a pas pu être envoyée (JPEG, PNG, WebP ou GIF, 8 Mo maximum).",
+        );
       },
     });
   }

@@ -1,4 +1,10 @@
-import { Component, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -8,6 +14,7 @@ import { AuthService } from '../../core/auth.service';
   selector: 'app-login',
   imports: [ReactiveFormsModule],
   templateUrl: './login.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
@@ -35,7 +42,9 @@ export class LoginComponent {
     this.auth.login(email, password).subscribe({
       next: () => {
         const next = this.next();
-        void this.router.navigateByUrl(next?.startsWith('/') && !next.startsWith('//') ? next : '/');
+        void this.router.navigateByUrl(
+          next?.startsWith('/') && !next.startsWith('//') ? next : '/',
+        );
       },
       error: (err: HttpErrorResponse) => {
         this.pending.set(false);

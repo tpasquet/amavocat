@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -11,6 +18,7 @@ import { StatusBadgeComponent } from '../../fields/status-badge.component';
   selector: 'app-entry-list',
   imports: [RouterLink, DatePipe, StatusBadgeComponent],
   templateUrl: './entry-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './entry-list.component.scss',
 })
 export class EntryListComponent {
@@ -22,16 +30,31 @@ export class EntryListComponent {
   readonly locale = signal<Locale | ''>('');
   readonly status = signal<EntryStatus | ''>('');
 
-  readonly contentType = toSignal(toObservable(this.type).pipe(switchMap((type) => this.api.getContentType(type))));
+  readonly contentType = toSignal(
+    toObservable(this.type).pipe(
+      switchMap((type) => this.api.getContentType(type)),
+    ),
+  );
 
   private readonly state = toSignal(
-    combineLatest([toObservable(this.type), toObservable(this.locale), toObservable(this.status)]).pipe(
+    combineLatest([
+      toObservable(this.type),
+      toObservable(this.locale),
+      toObservable(this.status),
+    ]).pipe(
       switchMap(([type, locale, status]) =>
-        this.api.listEntries(type, { locale: locale || undefined, status: status || undefined }).pipe(
-          map((entries) => ({ entries, loading: false, error: false })),
-          catchError(() => of({ entries: [] as Entry[], loading: false, error: true })),
-          startWith({ entries: [] as Entry[], loading: true, error: false }),
-        ),
+        this.api
+          .listEntries(type, {
+            locale: locale || undefined,
+            status: status || undefined,
+          })
+          .pipe(
+            map((entries) => ({ entries, loading: false, error: false })),
+            catchError(() =>
+              of({ entries: [] as Entry[], loading: false, error: true }),
+            ),
+            startWith({ entries: [] as Entry[], loading: true, error: false }),
+          ),
       ),
     ),
     { initialValue: { entries: [] as Entry[], loading: true, error: false } },

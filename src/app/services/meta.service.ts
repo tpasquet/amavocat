@@ -1,5 +1,4 @@
-import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Inject, Injectable } from '@angular/core';
+import { DestroyRef, Inject, Injectable, DOCUMENT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Constants } from '../global/constant';
 import { SupportedLanguages } from '../global/enum';

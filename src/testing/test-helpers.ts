@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -17,15 +17,23 @@ export class StaticTranslateLoader implements TranslateLoader {
 }
 
 export const translateTestingModule = TranslateModule.forRoot({
-  loader: { provide: TranslateLoader, useClass: StaticTranslateLoader }
+  loader: { provide: TranslateLoader, useClass: StaticTranslateLoader },
 });
 
 /** Common providers for component tests; child components are not declared (NO_ERRORS_SCHEMA). */
-export function configureComponentTest(component: Type<unknown>, routes: Routes = [], imports: Type<unknown>[] = []) {
+export function configureComponentTest(
+  component: Type<unknown>,
+  routes: Routes = [],
+  imports: Type<unknown>[] = [],
+) {
   return TestBed.configureTestingModule({
     declarations: [component],
     imports: [translateTestingModule, ReactiveFormsModule, ...imports],
-    providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
-    schemas: [NO_ERRORS_SCHEMA]
+    providers: [
+      provideRouter(routes),
+      provideHttpClient(withXhr()),
+      provideHttpClientTesting(),
+    ],
+    schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
 }

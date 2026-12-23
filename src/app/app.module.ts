@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { NgModule, provideExperimentalZonelessChangeDetection } from '@angular/core';
+import { NgModule, provideZonelessChangeDetection } from '@angular/core';
 import { BrowserModule, provideClientHydration, withEventReplay, withIncrementalHydration } from '@angular/platform-browser';
 import { TranslateLoader, TranslateModule, TranslationObject } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
@@ -61,7 +61,7 @@ export class BundledTranslateLoader implements TranslateLoader {
   ],
   // Reuse the prerendered DOM instead of rebuilding the page when the app starts: the content (and the LCP
   // image) stays in place, and clicks made before the app is ready are replayed
-  providers: [provideExperimentalZonelessChangeDetection(), provideClientHydration(withEventReplay(), withIncrementalHydration())],
+  providers: [provideZonelessChangeDetection(), provideClientHydration(withEventReplay(), withIncrementalHydration())],
   bootstrap: [AppComponent]
 })
 export class AppModule {}
