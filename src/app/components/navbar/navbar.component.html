@@ -1,59 +1,151 @@
-<nav class="navbar-desktop" [class.fixed-top]="isScrollingUp" [attr.aria-label]="'a11y.mainNav' | translate">
-    <a href="#main-content" class="skip-link" (click)="skipToContent($event)">{{ 'a11y.skipToContent' | translate }}</a>
-    <div class="navbar-content">
-        <a [routerLink]="['/', language]" class="navbar-title">
-            <div class="navbar-name">{{ 'navbar.title' | translate }}</div>
-            <div class="navbar-subtitle">{{ 'navbar.subtitle' | translate }}</div>
-        </a>
-        <ul class="navbar-links">
-            <li><a class="custom-link" [routerLink]="['/', language]" routerLinkActive="is-active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">{{ 'navbar.home' | translate }}</a></li>
-            <li><a class="custom-link" [routerLink]="['/', language, 'domaines']" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'navbar.domains' | translate }}</a></li>
-            <li *ngIf="hasArticles"><a class="custom-link" [routerLink]="['/', language, 'articles']" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'navbar.articles' | translate }}</a></li>
-            <li><a class="custom-link" [routerLink]="['/', language, 'contact']" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'navbar.contact' | translate }}</a></li>
-        </ul>
-        <div class="navbar-actions">
-            <a class="navbar-cta" [routerLink]="['/', language, 'contact']">{{ 'navbar.appointment' | translate }}</a>
-            <app-language-selector></app-language-selector>
-        </div>
-    </div>
-</nav>
-<nav class="navbar-mobile-container" [class.fixed-top]="isScrollingUp" [attr.aria-label]="'a11y.mainNav' | translate" (keydown)="onMobileNavKeydown($event)">
-    <a href="#main-content" class="skip-link" (click)="skipToContent($event)">{{ 'a11y.skipToContent' | translate }}</a>
-    <a [routerLink]="['/', language]" class="navbar-mobile-title">
-        <div class="navbar-mobile-name">{{ 'navbar.title' | translate }}</div>
-        <div class="navbar-mobile-subtitle">{{ 'navbar.subtitle' | translate }}</div>
+<nav
+  class="navbar-desktop"
+  [class.fixed-top]="isScrollingUp"
+  [attr.aria-label]="'a11y.mainNav' | translate"
+>
+  <a href="#main-content" class="skip-link" (click)="skipToContent($event)">{{
+    "a11y.skipToContent" | translate
+  }}</a>
+  <div class="navbar-content">
+    <a [routerLink]="['/', language]" class="navbar-title">
+      <div class="navbar-name">{{ "navbar.title" | translate }}</div>
+      <div class="navbar-subtitle">{{ "navbar.subtitle" | translate }}</div>
     </a>
-    <button #burgerButton
-            type="button"
-            class="burger-menu-container"
-            [ngClass]="{'opened': menuOpened}"
-            (click)="onMenuClick()"
-            [attr.aria-expanded]="menuOpened"
-            [attr.aria-label]="'a11y.menu' | translate"
-            aria-controls="mobile-menu">
-        <app-burger-menu [class.active]="menuOpened"></app-burger-menu>
-    </button>
-    <div class="menu-mobile-background" [ngClass]="{'opened': menuOpened}"></div>
-    <div class="menu-mobile" [ngClass]="{'opened': menuOpened}" id="mobile-menu">
-        <ul>
-            <li>
-                <a class="navbar-link" [routerLink]="['/', language]" routerLinkActive="is-active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">{{ 'navbar.home' | translate }}</a>
-            </li>
-            <li>
-                <a class="navbar-link" [routerLink]="['/', language, 'domaines']" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="closeMenu()">{{ 'navbar.domains' | translate }}</a>
-            </li>
-            <li *ngIf="hasArticles">
-                <a class="navbar-link" [routerLink]="['/', language, 'articles']" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="closeMenu()">{{ 'navbar.articles' | translate }}</a>
-            </li>
-            <li>
-                <a class="navbar-link" [routerLink]="['/', language, 'contact']" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="closeMenu()">{{ 'navbar.contact' | translate }}</a>
-            </li>
-            <li class="cta-mobile-item">
-                <a class="cta-button cta-button--primary" [routerLink]="['/', language, 'contact']" (click)="closeMenu()">{{ 'navbar.appointment' | translate }}</a>
-            </li>
-            <li class="language-mobile-item">
-                <app-language-selector (languageChanged)="onLanguageChanged($event)"></app-language-selector>
-            </li>
-        </ul>
+    <ul class="navbar-links">
+      <li>
+        <a
+          class="custom-link"
+          [routerLink]="['/', language]"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >{{ "navbar.home" | translate }}</a
+        >
+      </li>
+      <li>
+        <a
+          class="custom-link"
+          [routerLink]="['/', language, 'domaines']"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          >{{ "navbar.domains" | translate }}</a
+        >
+      </li>
+      @if (hasArticles) {
+        <li>
+          <a
+            class="custom-link"
+            [routerLink]="['/', language, 'articles']"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            >{{ "navbar.articles" | translate }}</a
+          >
+        </li>
+      }
+      <li>
+        <a
+          class="custom-link"
+          [routerLink]="['/', language, 'contact']"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          >{{ "navbar.contact" | translate }}</a
+        >
+      </li>
+    </ul>
+    <div class="navbar-actions">
+      <a class="navbar-cta" [routerLink]="['/', language, 'contact']">{{
+        "navbar.appointment" | translate
+      }}</a>
+      <app-language-selector></app-language-selector>
     </div>
+  </div>
+</nav>
+<nav
+  class="navbar-mobile-container"
+  [class.fixed-top]="isScrollingUp"
+  [attr.aria-label]="'a11y.mainNav' | translate"
+  (keydown)="onMobileNavKeydown($event)"
+>
+  <a href="#main-content" class="skip-link" (click)="skipToContent($event)">{{
+    "a11y.skipToContent" | translate
+  }}</a>
+  <a [routerLink]="['/', language]" class="navbar-mobile-title">
+    <div class="navbar-mobile-name">{{ "navbar.title" | translate }}</div>
+    <div class="navbar-mobile-subtitle">
+      {{ "navbar.subtitle" | translate }}
+    </div>
+  </a>
+  <button
+    #burgerButton
+    type="button"
+    class="burger-menu-container"
+    [ngClass]="{ opened: menuOpened }"
+    (click)="onMenuClick()"
+    [attr.aria-expanded]="menuOpened"
+    [attr.aria-label]="'a11y.menu' | translate"
+    aria-controls="mobile-menu"
+  >
+    <app-burger-menu [class.active]="menuOpened"></app-burger-menu>
+  </button>
+  <div class="menu-mobile-background" [ngClass]="{ opened: menuOpened }"></div>
+  <div class="menu-mobile" [ngClass]="{ opened: menuOpened }" id="mobile-menu">
+    <ul>
+      <li>
+        <a
+          class="navbar-link"
+          [routerLink]="['/', language]"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+          >{{ "navbar.home" | translate }}</a
+        >
+      </li>
+      <li>
+        <a
+          class="navbar-link"
+          [routerLink]="['/', language, 'domaines']"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+          >{{ "navbar.domains" | translate }}</a
+        >
+      </li>
+      @if (hasArticles) {
+        <li>
+          <a
+            class="navbar-link"
+            [routerLink]="['/', language, 'articles']"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu()"
+            >{{ "navbar.articles" | translate }}</a
+          >
+        </li>
+      }
+      <li>
+        <a
+          class="navbar-link"
+          [routerLink]="['/', language, 'contact']"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+          >{{ "navbar.contact" | translate }}</a
+        >
+      </li>
+      <li class="cta-mobile-item">
+        <a
+          class="cta-button cta-button--primary"
+          [routerLink]="['/', language, 'contact']"
+          (click)="closeMenu()"
+          >{{ "navbar.appointment" | translate }}</a
+        >
+      </li>
+      <li class="language-mobile-item">
+        <app-language-selector
+          (languageChanged)="onLanguageChanged($event)"
+        ></app-language-selector>
+      </li>
+    </ul>
+  </div>
 </nav>

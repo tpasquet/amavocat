@@ -90,7 +90,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.isScrollingUp && this.navbarHeight > 0 ? this.navbarHeight : null;
   }
 
-  @HostListener('document:scroll', ['$event'])
+  @HostListener('document:scroll')
   public onViewportScroll() {
     const verticalOffset = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
 
