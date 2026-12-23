@@ -1,4 +1,14 @@
-import { ChangeDetectorRef, Component, ElementRef, HostBinding, HostListener, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostBinding,
+  HostListener,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language.service';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -8,12 +18,13 @@ import { SupportedLanguages } from 'src/app/global/enum';
 import { PageFocusService } from 'src/app/services/page-focus.service';
 
 @Component({
-    selector: 'app-navbar',
-    templateUrl: './navbar.component.html',
-    styleUrls: ['./navbar.component.scss'],
-    standalone: false,
-    // The bar is the site header: exposed as the banner landmark without changing the layout
-    host: { role: 'banner' }
+  selector: 'app-navbar',
+  templateUrl: './navbar.component.html',
+  styleUrls: ['./navbar.component.scss'],
+  standalone: false,
+  // The bar is the site header: exposed as the banner landmark without changing the layout
+  changeDetection: ChangeDetectionStrategy.Eager,
+  host: { role: 'banner' },
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   language: string;
@@ -29,7 +40,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   /** Published articles per language, counted when the site was built */
   private readonly articleCounts: Record<string, number> = articlesMeta;
   private languageSubscription?: Subscription;
-  @ViewChild('burgerButton') private burgerButton?: ElementRef<HTMLButtonElement>;
+  @ViewChild('burgerButton')
+  private burgerButton?: ElementRef<HTMLButtonElement>;
 
   constructor(
     private languageService: LanguageService,
@@ -37,28 +49,27 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private router: Router,
     private elementRef: ElementRef<HTMLElement>,
     private pageFocus: PageFocusService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.language = this.languageService.getCurrentLang();
 
     // Below the lg breakpoint the full bar (title, links, button, language) no longer fits on one line.
     // Both bars are rendered and the stylesheet shows one (same breakpoint), so the prerendered page is right
     // at any width and does not change when the app starts. These flags only drive the menu's behaviour.
-    this.responsive.observe('(max-width: 991px)')
-      .subscribe(result => {
-        if (result.matches) {
-          this.showBurgerMenu = true;
-          this.showNavbarLinks = false;
-          this.isMobile = true;
-        } else {
-          this.showBurgerMenu = false;
-          this.showNavbarLinks = true;
-          this.isMobile = false;
-          this.menuOpened = false;
-        }
-        // Zoneless app: a media query change does not trigger change detection by itself
-        this.changeDetector.markForCheck();
-      });
+    this.responsive.observe('(max-width: 991px)').subscribe((result) => {
+      if (result.matches) {
+        this.showBurgerMenu = true;
+        this.showNavbarLinks = false;
+        this.isMobile = true;
+      } else {
+        this.showBurgerMenu = false;
+        this.showNavbarLinks = true;
+        this.isMobile = false;
+        this.menuOpened = false;
+      }
+      // Zoneless app: a media query change does not trigger change detection by itself
+      this.changeDetector.markForCheck();
+    });
   }
 
   /** The Articles link only appears once articles are published in the current language */
@@ -67,15 +78,15 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.languageSubscription = this.languageService.currentLang$
-      .subscribe(lang => this.language = lang);
+    this.languageSubscription = this.languageService.currentLang$.subscribe(
+      (lang) => (this.language = lang),
+    );
   }
 
   ngOnDestroy() {
     this.languageSubscription?.unsubscribe();
   }
 
-  
   redirectTo(path: string) {
     this.menuOpened = false;
     this.router.navigate(['/' + this.language + '/' + path]);
@@ -87,17 +98,25 @@ export class NavbarComponent implements OnInit, OnDestroy {
    */
   @HostBinding('style.padding-top.px')
   get reservedHeight(): number | null {
-    return this.isScrollingUp && this.navbarHeight > 0 ? this.navbarHeight : null;
+    return this.isScrollingUp && this.navbarHeight > 0
+      ? this.navbarHeight
+      : null;
   }
 
   @HostListener('document:scroll')
   public onViewportScroll() {
-    const verticalOffset = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    const verticalOffset =
+      window.pageYOffset ||
+      document.documentElement.scrollTop ||
+      document.body.scrollTop ||
+      0;
 
     if (!this.isScrollingUp) {
       // The bar shown at this width (the other one is display: none, so its height is 0)
-      const bars = Array.from(this.elementRef.nativeElement.querySelectorAll('nav'));
-      this.navbarHeight = Math.max(0, ...bars.map(bar => bar.offsetHeight));
+      const bars = Array.from(
+        this.elementRef.nativeElement.querySelectorAll('nav'),
+      );
+      this.navbarHeight = Math.max(0, ...bars.map((bar) => bar.offsetHeight));
     }
 
     if (verticalOffset > this.lastScrollTop && verticalOffset > 0) {
@@ -152,8 +171,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
 
     if (event.key === 'Tab') {
-      const focusables = Array.from(nav.querySelectorAll<HTMLElement>('a[href], button'))
-        .filter(element => !element.classList.contains('skip-link') && element.getClientRects().length > 0);
+      const focusables = Array.from(
+        nav.querySelectorAll<HTMLElement>('a[href], button'),
+      ).filter(
+        (element) =>
+          !element.classList.contains('skip-link') &&
+          element.getClientRects().length > 0,
+      );
       if (focusables.length === 0) {
         return;
       }

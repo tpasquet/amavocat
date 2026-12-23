@@ -1,4 +1,15 @@
-import { Component, ElementRef, OnDestroy, afterNextRender, forwardRef, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  afterNextRender,
+  forwardRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
@@ -13,14 +24,24 @@ type Command = (chain: Chain) => Chain;
   selector: 'app-rich-text-editor',
   templateUrl: './rich-text-editor.component.html',
   styleUrl: './rich-text-editor.component.scss',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RichTextEditorComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => RichTextEditorComponent),
+      multi: true,
+    },
+  ],
 })
-export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy {
+export class RichTextEditorComponent
+  implements ControlValueAccessor, OnDestroy
+{
   private readonly api = inject(ApiService);
 
   readonly inputId = input.required<string>();
   readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
-  readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
+  readonly fileInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
   /** Bumped on every transaction so the toolbar re-reads the active marks */
   readonly revision = signal(0);
@@ -50,16 +71,26 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
         extensions: [
           StarterKit.configure({
             heading: { levels: [2, 3, 4] },
-            link: { openOnClick: false, autolink: true, protocols: ['mailto', 'tel'] },
+            link: {
+              openOnClick: false,
+              autolink: true,
+              protocols: ['mailto', 'tel'],
+            },
           }),
           Image,
         ],
         content: this.pendingValue,
         editorProps: {
-          attributes: { id: this.inputId(), class: 'prose', role: 'textbox', 'aria-multiline': 'true' },
+          attributes: {
+            id: this.inputId(),
+            class: 'prose',
+            role: 'textbox',
+            'aria-multiline': 'true',
+          },
         },
         onTransaction: () => this.revision.update((n) => n + 1),
-        onUpdate: ({ editor }) => this.onChange(editor.isEmpty ? '' : editor.getHTML()),
+        onUpdate: ({ editor }) =>
+          this.onChange(editor.isEmpty ? '' : editor.getHTML()),
         onBlur: () => this.onTouched(),
       });
     });
@@ -120,12 +151,15 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
     this.api.uploadImage(file).subscribe({
       next: ({ url }) => {
         this.uploading.set(false);
-        const alt = window.prompt("Description de l'image (pour l'accessibilité)") ?? '';
+        const alt =
+          window.prompt("Description de l'image (pour l'accessibilité)") ?? '';
         this.run((c) => c.setImage({ src: url, alt }));
       },
       error: () => {
         this.uploading.set(false);
-        window.alert("L'image n'a pas pu être envoyée (JPEG, PNG, WebP ou GIF, 8 Mo maximum).");
+        window.alert(
+          "L'image n'a pas pu être envoyée (JPEG, PNG, WebP ou GIF, 8 Mo maximum).",
+        );
       },
     });
   }

@@ -1,12 +1,18 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
-    selector: 'app-footer',
-    templateUrl: './footer.component.html',
-    styleUrls: ['./footer.component.scss'],
-    standalone: false
+  selector: 'app-footer',
+  templateUrl: './footer.component.html',
+  styleUrls: ['./footer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FooterComponent implements OnInit {
   language: string = 'fr';
@@ -15,13 +21,12 @@ export class FooterComponent implements OnInit {
 
   constructor(
     private languageService: LanguageService,
-    private destroyRef: DestroyRef
-  ) { }
+    private destroyRef: DestroyRef,
+  ) {}
 
   ngOnInit(): void {
     this.languageService.currentLang$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(lang => this.language = lang);
+      .subscribe((lang) => (this.language = lang));
   }
-
 }

@@ -1,4 +1,10 @@
-import { Component, forwardRef, input, signal } from '@angular/core';
+import {
+  Component,
+  forwardRef,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
@@ -8,7 +14,13 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       @for (tag of tags(); track tag) {
         <span class="tag">
           {{ tag }}
-          <button type="button" (click)="remove(tag)" [attr.aria-label]="'Retirer ' + tag">×</button>
+          <button
+            type="button"
+            (click)="remove(tag)"
+            [attr.aria-label]="'Retirer ' + tag"
+          >
+            ×
+          </button>
         </span>
       }
       <input
@@ -22,12 +34,41 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     </div>
   `,
   styles: `
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--light); }
-    .tag button { border: 0; background: none; font-size: 16px; line-height: 1; cursor: pointer; color: var(--muted); }
-    input { flex: 1; min-width: 180px; }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 4px 4px 10px;
+      border-radius: 999px;
+      background: var(--light);
+    }
+    .tag button {
+      border: 0;
+      background: none;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    input {
+      flex: 1;
+      min-width: 180px;
+    }
   `,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TagsInputComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => TagsInputComponent),
+      multi: true,
+    },
+  ],
 })
 export class TagsInputComponent implements ControlValueAccessor {
   readonly inputId = input.required<string>();

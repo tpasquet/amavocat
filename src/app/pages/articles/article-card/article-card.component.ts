@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SupportedLanguages } from 'src/app/global/enum';
 import { Article } from 'src/app/global/interfaces';
 import { formatArticleDate } from '../format-date';
@@ -7,7 +7,8 @@ import { formatArticleDate } from '../format-date';
   selector: 'app-article-card',
   templateUrl: './article-card.component.html',
   styleUrls: ['./article-card.component.scss'],
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ArticleCardComponent {
   @Input({ required: true }) article!: Article;

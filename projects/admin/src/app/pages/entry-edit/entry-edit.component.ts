@@ -1,10 +1,33 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { ApiError, ContentTypeDescriptor, Entry, EntryTranslation, EntryWrite, FieldDescriptor, Locale } from '../../core/models';
+import {
+  ApiError,
+  ContentTypeDescriptor,
+  Entry,
+  EntryTranslation,
+  EntryWrite,
+  FieldDescriptor,
+  Locale,
+} from '../../core/models';
 import { ImageFieldComponent } from '../../fields/image-field.component';
 import { RichTextEditorComponent } from '../../fields/rich-text-editor.component';
 import { StatusBadgeComponent } from '../../fields/status-badge.component';
@@ -22,8 +45,16 @@ function toLocalInput(date: Date): string {
 
 @Component({
   selector: 'app-entry-edit',
-  imports: [ReactiveFormsModule, RouterLink, RichTextEditorComponent, TagsInputComponent, ImageFieldComponent, StatusBadgeComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    RichTextEditorComponent,
+    TagsInputComponent,
+    ImageFieldComponent,
+    StatusBadgeComponent,
+  ],
   templateUrl: './entry-edit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './entry-edit.component.scss',
 })
 export class EntryEditComponent {
@@ -42,13 +73,18 @@ export class EntryEditComponent {
   readonly translations = signal<EntryTranslation[]>([]);
   readonly loadError = signal(false);
   readonly saving = signal(false);
-  readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
+  readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(
+    null,
+  );
 
   readonly isNew = computed(() => this.id() === 'new');
   readonly missingLocales = computed(() => {
     const entry = this.entry();
     if (!entry || !this.contentType()?.localized) return [];
-    const taken = new Set([entry.locale, ...this.translations().map((t) => t.locale)]);
+    const taken = new Set([
+      entry.locale,
+      ...this.translations().map((t) => t.locale),
+    ]);
     return (Object.keys(localeLabels) as Locale[]).filter((l) => !taken.has(l));
   });
 
@@ -74,7 +110,10 @@ export class EntryEditComponent {
     this.loadError.set(false);
     this.message.set(null);
     this.form = undefined;
-    forkJoin([this.api.getContentType(type), id ? this.api.getEntry(type, id) : of(undefined)]).subscribe({
+    forkJoin([
+      this.api.getContentType(type),
+      id ? this.api.getEntry(type, id) : of(undefined),
+    ]).subscribe({
       next: ([contentType, loaded]) => {
         if (!contentType) {
           this.loadError.set(true);
@@ -89,18 +128,41 @@ export class EntryEditComponent {
     });
   }
 
-  private buildForm(contentType: ContentTypeDescriptor, entry: Entry | undefined) {
+  private buildForm(
+    contentType: ContentTypeDescriptor,
+    entry: Entry | undefined,
+  ) {
     const data = new FormGroup<Record<string, FormControl<unknown>>>({});
     for (const field of contentType.fields) {
-      data.addControl(field.key, new FormControl<unknown>(entry?.data[field.key] ?? this.emptyValue(field), this.validators(field)));
+      data.addControl(
+        field.key,
+        new FormControl<unknown>(
+          entry?.data[field.key] ?? this.emptyValue(field),
+          this.validators(field),
+        ),
+      );
     }
     const publishAt = entry?.publishAt ? new Date(entry.publishAt) : null;
-    const publishMode: PublishMode = !publishAt ? 'draft' : publishAt.getTime() > Date.now() ? 'schedule' : 'now';
+    const publishMode: PublishMode = !publishAt
+      ? 'draft'
+      : publishAt.getTime() > Date.now()
+        ? 'schedule'
+        : 'now';
     return new FormGroup({
-      locale: new FormControl<Locale>(entry?.locale ?? this.locale() ?? 'fr', { nonNullable: true }),
-      slug: new FormControl(entry?.slug ?? '', { nonNullable: true, validators: Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) }),
-      publishMode: new FormControl<PublishMode>(publishMode, { nonNullable: true }),
-      publishAt: new FormControl(publishAt && publishMode === 'schedule' ? toLocalInput(publishAt) : '', { nonNullable: true }),
+      locale: new FormControl<Locale>(entry?.locale ?? this.locale() ?? 'fr', {
+        nonNullable: true,
+      }),
+      slug: new FormControl(entry?.slug ?? '', {
+        nonNullable: true,
+        validators: Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      }),
+      publishMode: new FormControl<PublishMode>(publishMode, {
+        nonNullable: true,
+      }),
+      publishAt: new FormControl(
+        publishAt && publishMode === 'schedule' ? toLocalInput(publishAt) : '',
+        { nonNullable: true },
+      ),
       data,
     });
   }
@@ -120,8 +182,14 @@ export class EntryEditComponent {
 
   private validators(field: FieldDescriptor): ValidatorFn[] {
     const validators: ValidatorFn[] = [];
-    if (field.required) validators.push(field.kind === 'boolean' ? Validators.requiredTrue : Validators.required);
-    if (field.max && (field.kind === 'text' || field.kind === 'longText')) validators.push(Validators.maxLength(field.max));
+    if (field.required)
+      validators.push(
+        field.kind === 'boolean'
+          ? Validators.requiredTrue
+          : Validators.required,
+      );
+    if (field.max && (field.kind === 'text' || field.kind === 'longText'))
+      validators.push(Validators.maxLength(field.max));
     return validators;
   }
 
@@ -144,7 +212,10 @@ export class EntryEditComponent {
     if (!form || !contentType) return;
     if (form.invalid) {
       form.markAllAsTouched();
-      this.message.set({ kind: 'error', text: 'Certains champs sont incomplets ou trop longs.' });
+      this.message.set({
+        kind: 'error',
+        text: 'Certains champs sont incomplets ou trop longs.',
+      });
       return;
     }
     const raw = form.getRawValue();
@@ -153,11 +224,17 @@ export class EntryEditComponent {
       if (raw.publishMode === 'now') {
         // Keep the original date of an article that is already online
         const current = this.entry();
-        publishAt = current?.status === 'published' && current.publishAt ? current.publishAt : new Date().toISOString();
+        publishAt =
+          current?.status === 'published' && current.publishAt
+            ? current.publishAt
+            : new Date().toISOString();
       } else if (raw.publishMode === 'schedule') {
         const date = new Date(raw.publishAt);
         if (!raw.publishAt || Number.isNaN(date.getTime())) {
-          this.message.set({ kind: 'error', text: 'Choisissez la date et l’heure de publication.' });
+          this.message.set({
+            kind: 'error',
+            text: 'Choisissez la date et l’heure de publication.',
+          });
           return;
         }
         publishAt = date.toISOString();
@@ -166,7 +243,9 @@ export class EntryEditComponent {
 
     // Optional fields left empty are not sent
     const data = Object.fromEntries(
-      Object.entries(raw.data).filter(([, value]) => value !== null && value !== ''),
+      Object.entries(raw.data).filter(
+        ([, value]) => value !== null && value !== '',
+      ),
     );
     const body: EntryWrite = { publishAt, data };
     if (raw.slug) body.slug = raw.slug;
@@ -190,7 +269,9 @@ export class EntryEditComponent {
         form.markAsPristine();
         this.message.set({ kind: 'success', text: this.successText(saved) });
         if (!current) {
-          void this.router.navigate(['/content', contentType.name, saved.id], { replaceUrl: true });
+          void this.router.navigate(['/content', contentType.name, saved.id], {
+            replaceUrl: true,
+          });
         }
       },
       error: (err: HttpErrorResponse) => {
@@ -227,7 +308,8 @@ export class EntryEditComponent {
     if (!window.confirm('Supprimer définitivement cet élément ?')) return;
     this.api.deleteEntry(contentType.name, entry.id).subscribe({
       next: () => void this.router.navigate(['/content', contentType.name]),
-      error: () => this.message.set({ kind: 'error', text: 'La suppression a échoué.' }),
+      error: () =>
+        this.message.set({ kind: 'error', text: 'La suppression a échoué.' }),
     });
   }
 }
