@@ -27,7 +27,8 @@ $font-sans: Nunito, Helvetica, Arial, sans-serif;
 
 // Shapes
 $radius-control: 2px; // buttons, fields
-$radius-surface: 12px; // cards, blocks
+$radius-surface: 0; // cards, blocks (square corners)
+$radius-photo: 12px; // portraits
 $card-shadow: 0 1px 2px rgba(21, 44, 64, 0.06);
 $container: 1184px; // 1120 px of content + 2 × 32 px padding
 
